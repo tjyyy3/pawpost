@@ -13,7 +13,8 @@ self.onmessage = async ({data}) => {
     const t0=performance.now()
     let model = data.model
     if (!model) {
-      const response = await fetch('assets/fur.onnx',{cache:'force-cache'})
+      // Honour cache freshness. A forced cache read can replay a transient 503 on retry.
+      const response = await fetch('assets/fur.onnx')
       if (!response.ok) throw new Error('Fine detail model unavailable')
       const length = Number(response.headers.get('content-length'))
       if (length && !response.headers.get('content-encoding') && response.body) {

@@ -35,4 +35,6 @@ The release already contains both graphs. [U²-Net-p](https://github.com/danielg
 
 Download and inspect the pinned `birefnet.py`, `BiRefNet_config.py`, `config.json` and `model.safetensors` into `.cache/birefnet`. The export imports their architecture locally. Run `python research/export_matte.py --source .cache/birefnet --side 512 --out .cache/graphs`. The script tests the grid sampler against torchvision's deformable convolution for 1, 3 and 7 pixel kernels. Input is one ImageNet-normalized RGB image. Parameters are stored at half precision and promoted to float32. The 512-pixel export is fixed-shape. The hosted weights have SHA-256 `49616bd17ad2d3a1ca73762ee0042861584cc857b0296c5b58af90b473fa7447`.
 
+The deployed graph is 92,033,780 bytes after HTTP decompression. [The worker](../web/fine.js) uses that decoded size to allocate one buffer, show progress even through gzip and detect a truncated response. If you replace the graph, update `decodedBytes` to match the new file. Run `python tests/recovery.py` to exercise partial downloads, cancellation, a 503 response and a successful retry.
+
 The three preset masks are generated with the same runtime as new photos. Recreate them with `python tests/cache_samples.py`. The extra [test image](../submission/fresh-photo.webp) has no preset entry. Software and data attribution is in [NOTICE.md](../NOTICE.md).

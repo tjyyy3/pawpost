@@ -1,4 +1,5 @@
 """Local browser test of interrupted cutout downloads on a phone-sized viewport."""
+import gzip
 from threading import Event
 
 from preview import ROOT, Static, sync_playwright, open_app, website
@@ -19,10 +20,10 @@ class TestHost(Static):
             path = ROOT / 'web/assets/fur.onnx'
             if TestHost.fine == 1:
                 self.send_response(200)
-                self.send_header('Content-Length', str(path.stat().st_size))
+                self.send_header('Content-Encoding', 'gzip')
                 self.end_headers()
                 with path.open('rb') as weights:
-                    self.wfile.write(weights.read(1024 * 1024))
+                    self.wfile.write(gzip.compress(weights.read(1024 * 1024), compresslevel=1))
                 self.wfile.flush()
                 TestHost.resume.wait(25)
                 return
@@ -51,6 +52,7 @@ def exercise(browser, url):
     page.evaluate('window.startingPortrait=art.subject')
     page.click('#enhance')
     page.wait_for_function("document.querySelector('#busyText').innerText.includes('%')", timeout=18000)
+    assert page.inner_text('#busyText').endswith(' 1%')
     assert page.inner_text('#enhance')=='Cancel' and page.is_visible('#busy')
     assert page.evaluate('document.body.scrollWidth<=390')
     page.click('#enhance')

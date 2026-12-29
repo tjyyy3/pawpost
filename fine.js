@@ -16,9 +16,11 @@ self.onmessage = async ({data}) => {
       // Honour cache freshness. A forced cache read can replay a transient 503 on retry.
       const response = await fetch('assets/fur.onnx')
       if (!response.ok) throw new Error('Fine detail model unavailable')
-      const length = Number(response.headers.get('content-length'))
-      if (length && !response.headers.get('content-encoding') && response.body) {
-        model = new Uint8Array(length)
+      // Pages serves gzip. Content-Length counts compressed bytes, but the stream
+      // contains the decoded, fixed-size ONNX file shipped in this release.
+      const decodedBytes = 92_033_780
+      if (response.body) {
+        model = new Uint8Array(decodedBytes)
         const reader = response.body.getReader()
         let offset=0,last=0
         while(true) {
@@ -26,9 +28,10 @@ self.onmessage = async ({data}) => {
           if (done) break
           model.set(value,offset)
           offset+=value.length
-          const valueNow=Math.floor(offset/length*100)
+          const valueNow=Math.floor(offset/decodedBytes*100)
           if(valueNow>last) {last=valueNow;self.postMessage({progress:last})}
         }
+        if (offset !== decodedBytes) throw new Error('Incomplete fine detail model')
       } else model = new Uint8Array(await response.arrayBuffer())
     }
     self.postMessage({stage:'Preparing fine detail…'})

@@ -1,0 +1,107 @@
+{
+  "n": 7349,
+  "test": {
+    "all": {
+      "n": 3669,
+      "ellipse": 0.5036560631850641,
+      "iou": 0.9424619798191245,
+      "strict": 0.7536836827672485,
+      "ambiguous_pixels": 0.12288998084137367,
+      "failure_rate": 0.08421913327882256,
+      "failures": 309,
+      "coverage": 0.8672662850913055,
+      "reviewed": 487,
+      "caught": 183,
+      "missed": 126,
+      "false_alerts": 304,
+      "fallbacks": 19,
+      "review_precision": 0.3757700205338809,
+      "failure_recall": 0.5922330097087378,
+      "auto_failure": 0.039597737272155875,
+      "auto_iou": 0.970253578656423
+    },
+    "cat": {
+      "n": 1183,
+      "ellipse": 0.5357039658377007,
+      "iou": 0.9401372593970567,
+      "strict": 0.7809798742713313,
+      "ambiguous_pixels": 0.123782631841082,
+      "failure_rate": 0.08622147083685545,
+      "failures": 102,
+      "coverage": 0.8436179205409975,
+      "reviewed": 185,
+      "caught": 60,
+      "missed": 42,
+      "false_alerts": 125,
+      "fallbacks": 8,
+      "review_precision": 0.32432432432432434,
+      "failure_recall": 0.5882352941176471,
+      "auto_failure": 0.04208416833667335,
+      "auto_iou": 0.9686814655458297
+    },
+    "dog": {
+      "n": 2486,
+      "ellipse": 0.4884055930168945,
+      "iou": 0.9435682325380732,
+      "strict": 0.7406943848793442,
+      "ambiguous_pixels": 0.12246519961343523,
+      "failure_rate": 0.083266291230893,
+      "failures": 207,
+      "coverage": 0.8785197103781175,
+      "reviewed": 302,
+      "caught": 123,
+      "missed": 84,
+      "false_alerts": 179,
+      "fallbacks": 11,
+      "review_precision": 0.40728476821192056,
+      "failure_recall": 0.5942028985507246,
+      "auto_failure": 0.038461538461538464,
+      "auto_iou": 0.9709719710027472
+    }
+  },
+  "metrics": {
+    "Development prior": {
+      "Brier": 0.07756491824302862,
+      "ROC_AUC": 0.5,
+      "AP": 0.08421913327882256
+    },
+    "Raw pixel ambiguity": {
+      "Brier": 0.07263887190276817,
+      "ROC_AUC": 0.6947786638927416,
+      "AP": 0.27345144551417316
+    },
+    "Pawpost": {
+      "Brier": 0.05746120048209738,
+      "ROC_AUC": 0.7955588303282478,
+      "AP": 0.4891508080610321
+    }
+  },
+  "model": "Logistic",
+  "threshold": 0.15425446687550748,
+  "development": {
+    "Logistic": {
+      "Brier": 0.0693265743376976,
+      "ROC_AUC": 0.8123417381321745,
+      "AP": 0.5141954947687497
+    },
+    "Small trees": {
+      "Brier": 0.0724400556211424,
+      "ROC_AUC": 0.8041911783746118,
+      "AP": 0.4762859084454899
+    }
+  },
+  "intervals": {
+    "mean_iou": [
+      0.9349189296087401,
+      0.9501582208520115
+    ],
+    "paired_gain": [
+      0.41921036193906686,
+      0.45689500105416525
+    ],
+    "risk_difference": [
+      0.03559937975311842,
+      0.05393047998745777
+    ]
+  }
+}

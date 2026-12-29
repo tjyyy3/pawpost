@@ -1,0 +1,8 @@
+drive_id,payment_id,status,gross_sen,fee_sen
+CARE-01,P1001,settled,1500,145
+CARE-01,P1002,settled,3000,190
+CARE-01,P1002,settled,3000,190
+CARE-01,P1003,pending,3000,190
+CARE-01,P1004,settled,500,115
+CARE-01,P1004,refunded,500,115
+OTHER-00,X999,settled,1000,130

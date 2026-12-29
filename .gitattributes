@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.onnx binary
+*.gz binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.woff2 binary
+*.wasm binary
+*.ipynb text eol=lf
+web/assets/runtime/* -text
+web/assets/licenses/* -text

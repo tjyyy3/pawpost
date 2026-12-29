@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en-MY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f3">
+  <meta name="description" content="Design a two-sided Malaysian postcard starring your pet and try a simulated gift to a rescue fund. Your photo stays on this device.">
+  <title>Pawpost • Pet postcard studio</title>
+  <link rel="icon" type="image/svg+xml" href="pawpost.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M20.4 5.4c-2.6-2.6-6.3-2.3-8.4.6-2.1-2.9-5.8-3.2-8.4-.6C.9 8.1 1.6 12 4.1 14.5l7.9 7 7.9-7c2.5-2.5 3.2-6.4.5-9.1Z"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v3q0 3 3 3h10q3 0 3-3v-3"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.7"/><path d="m4 18 5-5 3 3 4-5 5 6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="stack" viewBox="0 0 24 24"><rect x="6" y="3" width="15" height="14" rx="2"/><path d="M18 21H5q-3 0-3-3V7m8 1h7m-7 4h4"/></symbol>
+  <symbol id="flip" viewBox="0 0 24 24"><path d="M20 10c-.8-4-3.7-6.5-8-6.5C8 3.5 5 6 3.8 9m0-5V9H9m-5 5c.8 4 3.7 6.5 8 6.5 4 0 7-2.5 8.2-5.5m0 5v-5H15"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="m4 16 12-12q1.5-1.5 3 0l1 1q1.5 1.5 0 3L8 20l-5 1Zm10-10 4 4"/></symbol>
+  <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 11 6-4M9 13l6 4"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M7 10V7a5 5 0 1 1 10 0v3m-5 5v2"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="bowl" viewBox="0 0 24 24"><path d="M2 13h20l-2 6a2 2 0 0 1-2 1H6a2 2 0 0 1-2-1Zm3 0a4 4 0 0 1 4-5 4 4 0 0 1 7 0 4 4 0 0 1 3 5m-9 0v-2"/></symbol>
+  <symbol id="clinic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M9 6V3h6v3m-3 4v7m-3.5-3.5h7"/></symbol>
+  <symbol id="shelter" viewBox="0 0 24 24"><path d="m2 11 10-8 10 8m-18-1v10h16V10m-11 10v-5a3 3 0 1 1 6 0v5"/></symbol>
+  <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.1 2.5q-1.4.9-1.4 2m0 3v.2"/></symbol>
+</svg>
+<header class="topbar">
+  <div class="wrap nav">
+    <div class="brand"><img src="pawpost.svg" width="50" height="44" alt="">Pawpost</div>
+    <nav aria-label="Studio links">
+      <button data-open="guide"><svg class="icon compact-help"><use href="#help"/></svg><span>How it works</span></button>
+      <button id="driveLink" aria-pressed="false">Rescue kit</button>
+      <button data-open="impact" class="hide-small">Where it goes</button>
+      <button data-open="collection" class="saved"><svg class="icon"><use href="#stack"/></svg>Saved cards <span id="savedCount" hidden></span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="studio" aria-label="Postcard preview" id="studio">
+    <div class="board" id="board">
+      <svg class="trail" viewBox="0 0 800 640" aria-hidden="true" preserveAspectRatio="none">
+        <path d="M-16 117Q38 31 170 60C312 93 362-34 390 12S324 24 392-22M773 110C847 191 643 426 735 527Q761 575 827 529M-12 551Q80 504 112 580T293 665"/>
+      </svg>
+      <div class="switch" role="group" aria-label="Postcard side">
+        <button data-side="front" aria-pressed="true">Front</button>
+        <button data-side="back" aria-pressed="false">Back</button>
+      </div>
+      <div class="desk">
+        <div id="paper" class="paper">
+          <canvas id="postcard" width="1800" height="1200" role="img" aria-label="A personalised travel postcard"></canvas>
+        </div>
+        <span id="busy" role="status"><span class="spinner"></span><span id="busyText">Preparing your card…</span></span>
+      </div>
+      <div class="board-actions">
+        <button id="flipBtn"><svg class="icon"><use href="#flip"/></svg>Flip card</button>
+        <button id="adjustBtn" disabled><svg class="icon"><use href="#settings"/></svg>Adjust photo</button>
+      </div>
+      <div class="drop-hint" hidden>Drop a pet photo here</div>
+    </div>
+    <p class="privacy" id="privacy"><svg class="icon"><use href="#lock"/></svg>Your photo stays on this device.</p>
+    <div id="fineControls" hidden>
+      <div id="fineDescription"><strong>Fine fur</strong><span id="fineHelp">Refine wispy edges with a 92 MB local model.</span></div>
+      <button id="enhance" type="button">Refine fur</button>
+    </div>
+    <div id="warning" hidden role="status"><span id="warningText"></span> <button id="review">Review photo</button></div>
+  </section>
+
+  <section id="right" aria-label="Postcard controls">
+    <div id="editor" class="panel">
+      <h1 tabindex="-1">Make a postcard</h1>
+      <p class="intro">Turn a pet photo into a gift for a rescue.</p>
+      <div id="driveBanner" hidden><strong id="inviteHeading"></strong><button id="clearDrive" aria-label="Leave this drive"><svg class="icon"><use href="#x"/></svg></button><p id="inviteHint"></p></div>
+      <div class="control">
+        <div class="heading"><span>Your pet’s photo</span><small>or try a sample</small></div>
+        <div class="photos">
+          <button id="pickPhoto" class="upload"><svg class="icon"><use href="#upload"/></svg>Upload photo</button>
+          <input id="uploadInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <div class="samples" role="group" aria-label="Try a sample pet">
+            <button data-pet="milo" aria-label="Use Milo, golden retriever" aria-pressed="true"><img alt="" src="assets/pictures/milo.webp" width="52" height="52"></button>
+            <button data-pet="pippin" aria-label="Use Pippin, tuxedo cat" aria-pressed="false"><img alt="" src="assets/pictures/pippin.webp" width="52" height="52"></button>
+            <button data-pet="bean" aria-label="Use Bean, small dog" aria-pressed="false"><img alt="" src="assets/pictures/bean.webp" width="52" height="52"></button>
+          </div>
+        </div>
+        <p role="alert" id="photoError" hidden></p>
+      </div>
+      <div class="control">
+        <label class="heading" for="petName">Pet’s name</label>
+        <div class="input-box"><input id="petName" autocomplete="off" value="Milo" placeholder="Your pet’s name" maxlength="28" dir="auto"><span id="nameCount">4 / 28</span></div>
+      </div>
+      <fieldset class="control destinations">
+        <legend class="heading">Pick a destination</legend>
+        <div class="locations">
+          <button aria-pressed="true" data-place="langkawi"><span class="thumb"><img alt="" src="assets/pictures/langkawi.webp"></span>Langkawi</button>
+          <button aria-pressed="false" data-place="penang"><span class="thumb"><img alt="" src="assets/pictures/penang.webp"></span>Penang</button>
+          <button aria-pressed="false" data-place="highlands"><span class="thumb"><img alt="" src="assets/pictures/highlands.webp"></span>Highlands</button>
+        </div>
+      </fieldset>
+      <details class="message" id="message">
+        <summary><svg class="icon"><use href="#edit"/></svg><span id="messageTitle">Write a note on the back</span><svg class="icon"><use href="#chev"/></svg></summary>
+        <label for="recipient">To</label>
+        <input id="recipient" placeholder="My favourite human" maxlength="34" dir="auto" autocomplete="off">
+        <label for="note">Message <small id="noteCount"></small></label>
+        <textarea id="note" dir="auto" maxlength="160" rows="3" placeholder="Thinking of you!">Wish you were here! I found the best spot in the sun and saved you a seat.</textarea>
+        <button class="link" id="doneNote">Done writing</button>
+      </details>
+      <button class="main-btn" id="give" disabled><svg class="icon"><use href="#heart"/></svg>Choose a rescue fund<svg class="icon"><use href="#arrow"/></svg></button>
+      <p class="fine">From RM 5 · Demo only, no real payments</p>
+    </div>
+
+    <div id="checkout" hidden class="panel">
+      <button id="editCard" class="back-button"><svg class="icon"><use href="#arrow"/></svg>Back to studio</button>
+      <h1 tabindex="-1">Pick a cause</h1>
+      <p class="intro">Choose a fictional fund to see how much a shelter would receive. This demo won’t charge you.</p>
+      <fieldset class="funds control">
+        <legend class="sr-only">Rescue fund</legend>
+        <label><input type="radio" name="fund" value="meals" checked><svg class="icon"><use href="#bowl"/></svg><span><b>Full bowls</b><small>Food for cats and dogs in foster homes</small></span></label>
+        <label><input type="radio" name="fund" value="vet"><svg class="icon"><use href="#clinic"/></svg><span><b>Vet visits</b><small>Health checks for newly rescued pets</small></span></label>
+        <label><input type="radio" name="fund" value="beds"><svg class="icon"><use href="#shelter"/></svg><span><b>Safe nights</b><small>Temporary shelter for displaced pets</small></span></label>
+      </fieldset>
+      <fieldset class="control amount">
+        <legend class="heading">Choose your gift (MYR)</legend>
+        <div class="choices">
+          <label><input type="radio" name="amount" value="5">RM 5</label>
+          <label><input type="radio" name="amount" value="15" checked>RM 15</label>
+          <label><input type="radio" name="amount" value="30">RM 30</label>
+          <label><input type="radio" name="amount" value="other">Other</label>
+        </div>
+        <button type="button" hidden class="link" id="unitGift"></button>
+        <div hidden id="customWrap">
+          <label for="customAmount">Custom amount in RM, from 5 to 500</label>
+          <input id="customAmount" type="number" min="5" max="500" step=".01" value="20" inputmode="decimal">
+        </div>
+      </fieldset>
+      <div class="money-summary">
+        <div><button class="link" data-open="impact">Estimated processing fee</button><span id="fee"></span></div>
+        <div><strong id="causeName"></strong><strong id="net"></strong></div>
+        <p hidden id="giftImpact"></p>
+      </div>
+      <button class="main-btn" id="confirm"><svg class="icon"><use href="#heart"/></svg><span id="payLabel">Simulate gift</span><svg class="icon"><use href="#arrow"/></svg></button>
+      <p class="fine">Includes both sides as high-resolution PNGs.</p>
+    </div>
+
+    <div id="finish" class="panel" hidden>
+      <h1 tabindex="-1">Your card is ready!</h1>
+      <p id="finishedGift" class="intro"></p>
+      <div class="summary-box"><svg class="icon"><use href="#heart"/></svg><div><strong>Simulation complete</strong><p>No money was collected. This card is yours to keep.</p></div></div>
+      <button class="main-btn" id="downloadFront"><svg class="icon"><use href="#download"/></svg>Download front</button>
+      <button class="secondary" id="downloadBack"><svg class="icon"><use href="#download"/></svg>Download back</button>
+      <div class="finish-tools">
+        <button id="keep"><svg class="icon"><use href="#bookmark"/></svg><span>Save on device</span></button>
+        <button id="pass"><svg class="icon"><use href="#share"/></svg><span>Share card</span></button>
+      </div>
+      <p class="fine" id="shareHint">PNG images · 1800 × 1200 each</p>
+      <button class="back-button" id="again"><svg class="icon"><use href="#arrow"/></svg>Back to studio</button>
+    </div>
+  </section>
+</main>
+<section id="drives" class="wrap" aria-labelledby="driveTitle" hidden>
+  <div class="drive-main">
+    <button class="back-button" id="driveClose"><svg class="icon"><use href="#arrow"/></svg>Studio</button>
+    <h1 id="driveTitle" tabindex="-1">Run a postcard drive</h1>
+    <p class="intro">Set a rescue goal and share a postcard invitation. Try the workflow with fictional costs and payment records.</p>
+    <div class="drive-fields">
+      <label>Fund<select id="driveFund"><option value="meals">Full bowls</option><option value="vet">Vet visits</option><option value="beds">Safe nights</option></select></label>
+      <label>Public drive ID<input id="driveID" pattern="[A-Za-z0-9\-]{3,16}" maxlength="16" required autocomplete="off" spellcheck="false"></label>
+      <label>Number of <span id="quantityLabel">checkups</span><input id="quantity" type="number" step="1" min="1" max="500" required></label>
+      <label>Cost per unit (RM)<input id="unitCost" type="number" step="0.01" min="1" max="480" required></label>
+      <label>Destination<select id="scene"><option value="langkawi">Langkawi</option><option value="penang">Penang</option><option value="highlands">Cameron Highlands</option></select></label>
+    </div>
+    <p id="driveError" class="error" hidden role="alert">Use 3–16 letters, digits or dashes for the ID. Choose 1–500 units at RM 1–480 each.</p>
+    <div id="driveContent">
+      <div class="totals"><span><strong id="budgetTarget"></strong><br><span id="unitInfo"></span></span><p id="budgetAsk"></p></div>
+      <label for="publicLink" class="heading">Invitation link</label>
+      <input readonly id="publicLink" onclick="this.select()">
+      <div class="drive-actions"><button class="main-btn" id="copyLink">Copy link</button><button class="secondary" id="tryLink">Try as donor <svg class="icon"><use href="#arrow"/></svg></button></div>
+      <small>Only the public ID, cause, goal inputs and destination travel with the link. Use a unique drive ID without personal information.</small>
+    </div>
+    <details class="report" id="report">
+      <summary>Check settled gifts<svg class="icon"><use href="#chev"/></svg></summary>
+      <p>Reconcile an anonymous CSV on this device. Use only fictional records here. Reports are never sent, stored or included in the invitation.</p>
+      <div class="report-buttons"><button id="fillLedger" class="link">Load sample</button><button id="readCsv" class="link">Import CSV</button><button id="clearLedger">Clear</button></div>
+      <input id="csvFile" type="file" accept="text/csv,.csv" hidden>
+      <label class="sr-only" for="ledger">Payment event rows</label>
+      <textarea rows="5" id="ledger" spellcheck="false" maxlength="500000" autocorrect="off" placeholder="drive_id,payment_id,status,gross_sen,fee_sen"></textarea>
+      <p class="error" role="alert" id="reportError" hidden></p>
+      <div id="reportResult" hidden>
+        <div class="totals"><span>Net reported<strong id="ledgerNet"></strong></span><span><span id="ledgerGapTitle"></span><strong id="ledgerGap"></strong></span></div>
+        <progress aria-label="Fraction covered by reported funds" id="metProgress" max="1" value="0"></progress>
+        <p id="ledgerBreakdown"></p><p id="ledgerFlags"></p>
+      </div>
+      <small>An estimate from your input, not proof of payment. Use one stable payment ID and amounts per transaction. Partial refunds require separate review.</small>
+    </details>
+  </div>
+  <div id="inviteBlock" class="invite-block"><canvas id="invite" width="1200" height="1440" role="img" aria-label="Campaign invitation with a scannable link to the postcard studio"></canvas><button class="secondary" id="downloadInvite" disabled><svg class="icon"><use href="#download"/></svg>Download invitation</button></div>
+</section>
+<footer class="wrap">
+  <span>Made for <strong>PetFinder.my · AI Fur Good</strong></span>
+  <div><button data-open="model">Model &amp; costs</button><button data-open="impact">Gift details</button><button data-open="about">Credits</button></div>
+</footer>
+
+<dialog id="adjust" aria-labelledby="adjustTitle">
+  <div class="dialog-head"><h2 id="adjustTitle">Adjust photo</h2><button type="button" class="close" data-close aria-label="Cancel adjustment"><svg class="icon"><use href="#x"/></svg></button></div>
+  <div class="segmented">
+    <button id="maskMode" aria-pressed="true">Auto cutout</button><button id="photoMode" aria-pressed="false">Original photo</button>
+  </div>
+  <div class="adj-canvas"><canvas id="adjustView" width="1080" height="720" role="img" aria-label="Postcard composition"></canvas><canvas id="brushView" width="640" height="640" hidden aria-label="Edit pet cutout"></canvas></div>
+  <p id="adjustHelp">Drag the photo to move it, or use the sliders.</p>
+  <div id="moveTools" class="sliders">
+    <label>Zoom<input type="range" id="zoom" min="70" max="175" value="100"></label>
+    <label>Horizontal<input type="range" id="panX" min="-580" max="340" value="0" step="5"></label>
+    <label>Vertical<input type="range" id="panY" min="-360" max="360" value="0" step="5"></label>
+  </div>
+  <div id="brushTools" hidden>
+    <div class="segmented"><button id="restoreBrush" aria-pressed="true">Restore</button><button id="eraseBrush" aria-pressed="false">Erase</button><button id="undoBrush">Undo</button></div>
+    <label>Brush size<input id="brushSize" type="range" value="16" min="3" max="54"></label>
+  </div>
+  <div class="diag-tools"><button id="resetPosition" class="link">Reset</button><button id="editMask" class="link">Refine edges</button><button id="apply" class="main-btn">Apply</button></div>
+</dialog>
+<dialog id="info" aria-labelledby="infoTitle">
+  <div class="dialog-head"><h2 id="infoTitle"></h2><button type="button" class="close" data-close aria-label="Close"><svg class="icon"><use href="#x"/></svg></button></div>
+  <div id="infoBody"></div>
+</dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+<template id="guide">
+  <ol class="steps">
+    <li><b>Pick a pet.</b> Use a sample or upload one JPG, PNG or WebP up to 15 MB. Choose a clear photo of one pet. Your browser cuts out the subject locally.</li>
+    <li><b>Send them on holiday.</b> Choose a destination and add a note. Use Adjust photo to move the portrait, paint back a missing ear or switch to the original.</li>
+    <li><b>Try a gift.</b> Choose a fictional rescue fund and simulate a contribution. No card information is requested. Download either side or save both in this browser.</li>
+  </ol>
+  <p>This is an independent competition demo. It does not send emails or physical mail.</p>
+</template>
+<template id="impact">
+  <p>This demo uses fictional funds. No one is charged and no donation is recorded.</p>
+  <h3>Who would receive a gift?</h3>
+  <p>In a live pilot, an approved rescue would receive payments directly through its own hosted checkout. Pawpost would take no platform fee. The shelter would reconcile settled gifts by cause.</p>
+  <h3>What would it cost?</h3>
+  <p>For a domestic card, the estimate is 3% plus RM 1 per successful transaction. That leaves RM 13.55 from a RM 15 gift, before any tax, refunds or other costs.</p>
+  <p>Downloads are digital only. The demo has no cash value and issues no tax receipts.</p>
+</template>
+<template id="model">
+  <p>Quick mode runs U²-Net-p at 320 × 320. Fine fur uses BiRefNet Lite Matting at 512 × 512 and estimates the original foreground colours. Sample masks are cached. New photos run here in your browser.</p>
+  <p>An outline check looks for uncertain results. Either model can miss whiskers, keep furniture or pick the wrong subject. Use Adjust photo to paint back an ear or keep the original.</p>
+  <div id="evidence"></div>
+  <h3>What could 1,000 visitors raise?</h3>
+  <p>A scenario, not measured donations. Change the assumptions to explore a month of activity.</p>
+  <div class="sliders simulation">
+    <label>Gifts per 1,000 <input type="range" min="0" max="120" value="20" id="gifts"><output></output></label>
+    <label>Gift (RM) <input type="range" min="5" max="50" value="15" id="giftSize"><output></output></label>
+    <label>Hosting (RM) <input type="range" min="0" max="100" value="0" id="hosting"><output></output></label>
+  </div>
+  <div id="forecast" class="money-summary" aria-live="polite"></div>
+  <p>Assumes static hosting within a free allowance, RM 0 server inference and domestic card fees. Device energy, labour, taxes and refunds are excluded.</p>
+</template>
+<template id="about">
+  <p>Pawpost is an independent prototype for Kaggle’s PetFinder.my AI Fur Good hackathon. Sample pets and scenery are AI-generated. The funds are fictional.</p>
+  <p>Photos and notes are processed here. Saving a card stores the finished images in this browser until removed or site data is cleared. Download a copy before clearing browser data.</p>
+  <h3>Built with</h3>
+  <p>U²-Net-p by Qin et al. (Apache 2.0), ONNX weights via rembg, BiRefNet by Zheng Peng et al., PyMatting, Microsoft ONNX Runtime and Arase’s QR Code Generator (MIT). Evaluation on Oxford-IIIT Pet by Parkhi et al. Fraunces, DM Sans and Caveat use the SIL Open Font License.</p>
+</template>
+<script src="quality.js"></script>
+<script src="examples.js"></script>
+<script src="fur-samples.js"></script>
+<script src="detail-quality.js"></script>
+<script src="portrait.js"></script>
+<script src="enhance.js"></script>
+<script src="matte.js"></script>
+<script src="foreground.js"></script>
+<script src="card.js"></script>
+<script src="ledger.js"></script>
+<script src="app.js"></script>
+<script src="assets/runtime/qrcode.js"></script>
+<script src="drive.js"></script>
+<script src="adjust.js"></script>
+</body>
+</html>

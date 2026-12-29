@@ -1,0 +1,15 @@
+/.cache/
+/dist/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+*.pem
+*.p12
+*.log
+.DS_Store
+.impeccable/
+PRODUCT.md
+DESIGN.md

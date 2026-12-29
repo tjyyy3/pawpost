@@ -1,0 +1,21 @@
+Pawpost | A postcard from your pet, a gift for a rescue | PetFinder.my AI Fur Good
+
+Make a digital postcard from a pet photo, write a note and see how a small gift could help cover vet visits. A rescue can share a costed invitation and check a settlement report locally.
+
+Try the studio
+https://tjyyy3.github.io/pawpost/
+
+Try a six-checkup campaign
+https://tjyyy3.github.io/pawpost/?id=CARE-01&fund=vet&place=penang&qty=6&unit=4500
+
+Code, notebook and methods
+https://github.com/tjyyy3/pawpost
+
+00:00 Meet Milo
+00:18 Upload Suki and fix a missed edge
+00:48 Write a note and simulate a gift
+01:15 Create a rescue drive and check a report
+01:36 Test results and fine fur against the sky
+02:14 Costs and a proposed pilot
+
+This is a competition prototype. No money is collected. All campaigns and payment records are fictional. The example pets and scenery are AI-generated. The narration is synthetic. The walkthrough uses real browser captures with waiting time shortened. No sponsorship or endorsement is implied.

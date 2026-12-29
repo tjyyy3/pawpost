@@ -1,0 +1,158 @@
+1
+00:00:00,180 --> 00:00:04,000
+Meet Milo, a dog who's never been to Langkawi.
+
+2
+00:00:04,500 --> 00:00:08,200
+But he's about to send a postcard from the beach.
+
+3
+00:00:08,800 --> 00:00:12,316
+Pawpost turns a pet photo into a digital keepsake.
+
+4
+00:00:12,316 --> 00:00:17,380
+Give pet owners something they'd love to share, and
+help fund a rescue.
+
+5
+00:00:18,350 --> 00:00:22,200
+Let's try a new photo, outside the sample gallery.
+
+6
+00:00:22,800 --> 00:00:28,600
+This is Suki. I'll choose Penang, and her portrait
+appears in front of the shophouses.
+
+7
+00:00:29,100 --> 00:00:35,450
+Her photo stays in my browser. The cutout model runs
+right here, without a paid inference service.
+
+8
+00:00:36,300 --> 00:00:42,150
+Look closely, though. The model kept a bit of the
+cushion, just behind her shoulder.
+
+9
+00:00:42,650 --> 00:00:47,950
+Our quality check missed it. So I can erase that
+patch, or keep the original picture.
+
+10
+00:00:48,500 --> 00:00:54,500
+Now I'll flip the card and write a note for Mum.
+Even the stamp is Suki's.
+
+11
+00:00:55,250 --> 00:01:00,100
+I can choose a cause and see what the rescue would
+actually receive.
+
+12
+00:01:00,650 --> 00:01:04,100
+I'll choose vet visits. A fifteen ringgit gift would
+leave
+
+13
+00:01:04,100 --> 00:01:07,550
+thirteen ringgit and fifty-five sen after estimated
+fees.
+
+14
+00:01:08,200 --> 00:01:14,500
+These funds are fictional. The payment is simulated.
+I can download both sides, and share just the front.
+
+15
+00:01:15,350 --> 00:01:20,400
+What about the shelter? Here, a volunteer sets the
+cost of a checkup, and how many visits they need.
+
+16
+00:01:20,850 --> 00:01:24,822
+They can share a link to that drive, and check a
+local payment report.
+
+17
+00:01:24,822 --> 00:01:28,850
+Duplicate payments, refunds and pending gifts don't
+inflate the total.
+
+18
+00:01:29,250 --> 00:01:35,500
+Only the campaign settings go into the link. The
+private report stays on this device.
+
+19
+00:01:36,300 --> 00:01:41,000
+We tested the cutouts on more than thirty-six
+hundred held-out pet photos.
+
+20
+00:01:41,500 --> 00:01:47,350
+They averaged eighty-seven percent overlap on
+labelled pixels. A fixed oval got about fifty
+percent.
+
+21
+00:01:47,900 --> 00:01:51,453
+A second model flags risky outlines. Most warnings
+were useful,
+
+22
+00:01:51,453 --> 00:01:55,400
+but it missed over half the poor cutouts. That's why
+editing matters.
+
+23
+00:01:56,200 --> 00:02:01,300
+See the dark fringe above Milo's ear, against the
+yellow sky?
+
+24
+00:02:01,800 --> 00:02:05,204
+Fine fur separates the strands and estimates their
+original colour.
+
+25
+00:02:05,204 --> 00:02:08,100
+It brings the average overlap up to ninety-four
+percent.
+
+26
+00:02:08,600 --> 00:02:13,600
+It's an optional download. You can switch back,
+because it doesn't win on every picture.
+
+27
+00:02:14,300 --> 00:02:18,200
+Here's a simple example for a thousand visitors in
+one month.
+
+28
+00:02:18,750 --> 00:02:21,870
+Twenty people give fifteen Malaysian ringgit each.
+
+29
+00:02:21,870 --> 00:02:26,800
+After estimated processing fees, the rescue keeps
+two hundred and seventy-one.
+
+30
+00:02:27,100 --> 00:02:29,052
+The demo uses free static hosting.
+
+31
+00:02:29,052 --> 00:02:34,450
+A live pilot would send gifts straight to an
+approved rescue and count only settled payments.
+
+32
+00:02:35,300 --> 00:02:39,450
+A little souvenir from a place your pet might never
+go.
+
+33
+00:02:39,950 --> 00:02:43,400
+And help for the pets still waiting for a home.

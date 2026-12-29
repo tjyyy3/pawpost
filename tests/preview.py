@@ -18,8 +18,8 @@ class Static(SimpleHTTPRequestHandler):
 
 
 @contextmanager
-def website():
-    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Static, directory=str(ROOT / "web"))) as http:
+def website(handler=Static):
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(handler, directory=str(ROOT / "web"))) as http:
         loop = Thread(target=http.serve_forever, daemon=True)
         loop.start()
         try:

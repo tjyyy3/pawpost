@@ -15,4 +15,6 @@ Original application, test, model conversion and notebook code are distributed u
 
 ## Distribution boundaries
 
+The walkthrough uses synthetic English narration, original text and captures of the running application. The demonstration is edited for length. The comparison image shows the same crop of each browser output. There is no music.
+
 The demo serves no payment page, receives no card details and contacts no PetFinder.my application endpoint. Keep notices with redistributions. A production fundraising pilot needs a participating rescue, an approved processor, consent for public claims, and an appropriate host. Do not use GitHub Pages for real transactions.

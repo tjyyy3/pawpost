@@ -2,6 +2,8 @@
 
 [Open the postcard studio](https://tjyyy3.github.io/pawpost/) · [Try a rescue drive](https://tjyyy3.github.io/pawpost/?id=CARE-01&fund=vet&place=penang&qty=6&unit=4500) · [Run the notebook](submission/Pawpost.ipynb) · [Reproduce the results](research/README.md)
 
+[Watch the 2:44 walkthrough](https://raw.githubusercontent.com/tjyyy3/pawpost/main/submission/Pawpost-demo.mp4) · [Read the writeup](submission/WRITEUP.md) · [See the screenshots and captions](submission/README.md)
+
 A pet owner makes a two-sided travel postcard for someone they love. A shelter sets a costed goal and shares an illustrated invitation. Pawpost connects those two actions in a browser-only prototype for [PetFinder.my AI Fur Good](https://www.kaggle.com/competitions/petfinder-ai-fur-good).
 
 **All funds and transfers are fictional.** This demo requests no payment details, takes no money, and makes no claim of real donations. No affiliation with a shelter or payment provider is implied.
@@ -17,6 +19,10 @@ A pet owner makes a two-sided travel postcard for someone they love. A shelter s
 5. Open **Check settled gifts**, load the sample, or import [the example CSV](submission/sample-drive.csv) with drive ID CARE-01. It includes a duplicate, a pending payment, a refund and an off-drive event. Net after fees is RM 40.50. The remaining need is RM 229.50. A CSV is not proof of receipt.
 
 ## Evidence
+
+![The same upload of Milo against a yellow sky. Fine fur reduces the dark fringe over both ears.](submission/fur-comparison.png)
+
+Both views use a new upload of the same photograph, the same destination and the same crop. To reproduce this comparison, upload [Milo](web/assets/pictures/milo.webp) and select **Refine fur**. The sample buttons already use precomputed Fine fur results.
 
 On all 3,669 images in the Oxford-IIIT Pet test split, mean foreground IoU measured on labelled pixels was 50.4% for a fixed ellipse, 87.1% for Quick and 94.2% for Fine fur. On the same grid, 631 poor masks crossed the 80% mark in the positive direction and 107 in the opposite direction. The user can switch back. Trimap ambiguity, pet-versus-background mistakes and unmeasured donor preferences remain important limitations.
 
@@ -53,8 +59,10 @@ python tools/pack.py
 node --test tests/ledger.test.js
 python tests/flows.py
 python tests/fine.py
+python tests/recovery.py
 python tests/drive.py
 python tests/drive.py --offline
+python tests/gallery.py
 ```
 
 The browser tests exercise uploads, both model paths, corrections, local storage, exports, scannable invitations, fee rounding and error states. [Code license](LICENSE) · [Notices and asset provenance](NOTICE.md)

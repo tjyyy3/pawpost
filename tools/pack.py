@@ -28,6 +28,7 @@ def build():
     source = source.replace('<link rel="stylesheet" href="styles.css">',"<style>"+css+"</style>")
     source = source.replace('="pawpost.svg"','="data:image/svg+xml;base64,'+encode(WEB/"pawpost.svg")+'"')
     images = {p.stem:"data:image/webp;base64,"+encode(p) for p in (WEB/"assets/pictures").glob("*.webp")}
+    thumbs = {p.stem:"data:image/webp;base64,"+encode(p) for p in (WEB/"assets/thumbs").glob("*.webp")}
     source = re.sub(r'src="assets/pictures/([a-z]+)\.webp"',lambda m:'src="'+images[m[1]]+'"',source)
     runtime = WEB/"assets/runtime"
     # A classic worker needs the runtime in its own scope. Its module and
@@ -38,6 +39,7 @@ def build():
     fine_worker = ort+"\n"+(WEB/"fine.js").read_text(encoding="utf-8")
     script = """
 window.localPictures=__IMAGES__
+window.localThumbs=__THUMBS__
 window.localEngine=(()=>{
   function read(base64){
     if (Uint8Array.fromBase64) return Uint8Array.fromBase64(base64)
@@ -60,6 +62,7 @@ window.localEngine=(()=>{
 """
     for key,value in {
         "__IMAGES__":json.dumps(images),
+        "__THUMBS__":json.dumps(thumbs),
         "__WORKER__":json.dumps(worker_text).replace("</","<\\/"),
         "__DETAIL_WORKER__":json.dumps(fine_worker).replace("</","<\\/"),
         "__MODEL__":encode(WEB/"assets/u2netp.onnx"),

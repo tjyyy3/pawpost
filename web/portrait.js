@@ -96,6 +96,7 @@ const Portrait = (() => {
     engine.onmessage = ({data}) => {
       const job = waiting.get(data.id)
       if (!job) return
+      if (data.progress) { job.progress?.(data.progress); return }
       waiting.delete(data.id)
       if (data.error) job.reject(new Error(data.error))
       else job.resolve(data)
@@ -109,12 +110,20 @@ const Portrait = (() => {
     return engine
   }
 
-  function infer(pixels) {
+  function cancel() {
+    if (!waiting.size) return
+    worker.terminate()
+    worker=undefined
+    for (const job of waiting.values()) job.reject(new DOMException('Cancelled','AbortError'))
+    waiting.clear()
+  }
+
+  function infer(pixels,progress) {
     const id = ++serial
     const files = !worker ? window.localEngine?.files() : undefined
     worker ??= createWorker()
     return new Promise((resolve, reject) => {
-      waiting.set(id, {resolve, reject})
+      waiting.set(id, {resolve, reject, progress})
       worker.postMessage({id, pixels, files}, [pixels.buffer])
     })
   }
@@ -141,7 +150,7 @@ const Portrait = (() => {
     return foregroundColors(photo,alpha)
   }
 
-  async function predict(photo, example) {
+  async function predict(photo, example, progress) {
     if (example && typeof DecompressionStream!=='undefined') {
       const bytes = Uint8Array.from(atob(example.mask),c=>c.charCodeAt(0))
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
@@ -150,17 +159,17 @@ const Portrait = (() => {
     }
     const {width, height} = photo
     const image = photo.getContext('2d').getImageData(0, 0, width, height)
-    const {mask, elapsed} = await infer(sample(image))
+    const {mask, elapsed} = await infer(sample(image),progress)
     return {mask, elapsed, ...measure(mask, width, height)}
   }
 
-  async function extract(photo, example) {
-    const {features, box, mask, elapsed} = await predict(photo,example)
+  async function extract(photo, example, progress) {
+    const {features, box, mask, elapsed} = await predict(photo,example,progress)
     const eligible = features.coverage > .008 && features.coverage < .985
     const risk = window.CHECK_MODEL ? score(features, window.CHECK_MODEL) : null
     const alpha = refineMatte(photo,mask)
     return {photo, box, features, risk, eligible, elapsed, alpha, pet: cutout(photo, alpha)}
   }
 
-  return {sample, measure, score, prepare, extract, canvas, cutout, infer}
+  return {sample, measure, score, prepare, extract, canvas, cutout, infer, cancel}
 })()

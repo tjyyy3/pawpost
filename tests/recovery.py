@@ -9,12 +9,22 @@ class TestHost(Static):
     quick = 0
     fine = 0
     resume = Event()
+    resume_quick = Event()
 
     def do_GET(self):
         if self.path == '/assets/u2netp.onnx':
             TestHost.quick += 1
             if TestHost.quick == 1:
                 return self.send_error(503)
+            if TestHost.quick == 2:
+                self.send_response(200)
+                self.send_header('Content-Encoding', 'gzip')
+                self.end_headers()
+                with (ROOT / 'web/assets/u2netp.onnx').open('rb') as weights:
+                    self.wfile.write(gzip.compress(weights.read(1024 * 1024), compresslevel=1))
+                self.wfile.flush()
+                TestHost.resume_quick.wait(30)
+                return
         if self.path == '/assets/fur.onnx':
             TestHost.fine += 1
             path = ROOT / 'web/assets/fur.onnx'
@@ -44,9 +54,21 @@ def exercise(browser, url):
     assert page.evaluate('!art.useMask && art.subject.unavailable')
     assert page.is_enabled('#give') and page.is_visible('#warning')
     print('Missing Quick model leaves a usable framed photo.',flush=True)
-    page.click('[data-pet="bean"]')
-    page.wait_for_function('!changing && !!sample')
-    page.set_input_files('#uploadInput',photo)
+    page.click('#retryQuick')
+    page.wait_for_function("changing && !$('quickWait').hidden && $('quickLoad').value>0")
+    assert page.is_visible('#frameNow')
+    assert page.evaluate('!art.useMask && !sample && art.subject.photo.width>64')
+    page.click('#frameNow')
+    page.wait_for_function('!changing && !sample')
+    TestHost.resume_quick.set()
+    assert page.evaluate('art.subject.skipped && !art.useMask')
+    assert page.is_enabled('#give') and page.is_enabled('#freeFront')
+    assert page.is_hidden('#quickWait')
+    with page.expect_download() as free:
+        page.click('#freeFront')
+    assert free.value.suggested_filename.endswith('free-front.png')
+    print('Interrupted Quick can export a frame before retry.',flush=True)
+    page.click('#retryQuick')
     page.wait_for_function('!changing && !sample')
     assert page.evaluate('art.subject.eligible && art.subject.elapsed>0')
     page.evaluate('window.startingPortrait=art.subject')
@@ -77,7 +99,7 @@ def exercise(browser, url):
     page.click('#confirm')
     page.wait_for_selector('#finish:not([hidden])')
     assert not errors and all(m=='GET' and u.startswith(url) for m,u in calls)
-    assert (TestHost.quick, TestHost.fine)==(2,3)
+    assert (TestHost.quick, TestHost.fine)==(3,3)
     print('Retry succeeded. Reached the simulated gift using same-origin GET requests only.')
     page.close()
 
@@ -87,4 +109,5 @@ if __name__=='__main__':
         try:
             exercise(browser, url)
         finally:
+            TestHost.resume_quick.set()
             TestHost.resume.set()

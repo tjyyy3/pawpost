@@ -4,10 +4,9 @@
   const section = $('drives')
   const button = $('driveLink')
   const fields = ['driveID','driveFund','quantity','unitCost','scene']
-  const publicDrive = Drive.read(Object.fromEntries(query))
-  let active = publicDrive
   let report, settings
   const eventName = record => Drive.catalogue[record.fund]
+  const unitName = record => record.qty===1 ? eventName(record).single : eventName(record).unit
 
   function paintQR(ctx,url,x,y,max) {
     const qr = qrcode(0,'M')
@@ -40,7 +39,7 @@
     ctx.font='800 83px Fraunces'
     ctx.fillText(eventName(record).name,60,914)
     ctx.font='bold 52px "DM Sans"'
-    ctx.fillText(`${record.qty} ${eventName(record).unit}`,63,1006,673)
+    ctx.fillText(`${record.qty} ${unitName(record)}`,63,1006,673)
     ctx.font='500 38px "DM Sans"'
     ctx.fillText(`${money(record.unit)} each`,63,1066)
     ctx.fillStyle='#ad3023'
@@ -49,8 +48,11 @@
     ctx.fillStyle='#173653'
     ctx.font='bold 39px "DM Sans"'
     ctx.fillText('Scan to make your own pet postcard',63,1260,840)
-    ctx.font='500 32px "DM Sans"'
-    ctx.fillText(`Pawpost · ${record.id} · Fictional rescue drive · No money collected`,63,1365,1074)
+    ctx.fillStyle='#173653'
+    ctx.fillRect(0,1316,1200,124)
+    ctx.fillStyle='#fffdf4'
+    ctx.font='bold 39px "DM Sans"'
+    ctx.fillText(`DEMO · ${record.id} · NO MONEY COLLECTED`,63,1392,1074)
     paintQR(ctx,Drive.link(record).href,773,845,380)
     $('downloadInvite').disabled = false
   }
@@ -70,7 +72,7 @@
     const target = qty*unit
     const minimum = Drive.grossFor(unit)
     set('budgetTarget',money(target))
-    set('unitInfo',`${qty} ${eventName(settings).unit} at ${money(unit)} each`)
+    set('unitInfo',`${qty} ${unitName(settings)} at ${money(unit)} each`)
     set('budgetAsk',`With estimated card fees, a gift of ${money(Math.max(500,minimum))} would cover ${unit<385?'at least ':''}one ${eventName(settings).single}.`)
     $('publicLink').value = Drive.link(settings).href
     computeReport()
@@ -110,31 +112,77 @@
   }
 
   function updateGift() {
-    const applies = active && active.fund===funds()
-    $('unitGift').hidden = !applies
-    $('giftImpact').hidden = !applies
-    if (!applies) return
+    const example=publicSettings(funds())
     const gift=estimate()
-    const min=Math.max(500,Drive.grossFor(active.unit))
-    set('unitGift',`Cover one ${eventName(active).single} · ${money(min)}`)
-    if (!gift) {
-      $('giftImpact').hidden=true
-      return
-    }
-    const fraction = (gift.cents-gift.fee)/active.unit
-    const quantity=fraction<1 ? Math.floor(100*fraction)+'% of a '+eventName(active).single
-      : `${Math.floor(fraction)} full ${Math.floor(fraction)===1?eventName(active).single:eventName(active).unit}`
-    set('giftImpact',`This would cover ${quantity} at the example unit price.`)
+    const min=Math.max(500,Drive.grossFor(example.unit))
+    const item=eventName(example)
+    $('unitGift').hidden = Boolean(activeDrive && activeDrive.fund!==funds())
+    set('unitGift',`One ${item.single} incl. fees · ${money(min)}`)
+    $('giftImpact').hidden=!gift
+    if (!gift) return
+    const net=gift.cents-gift.fee
+    const count=Math.floor(net/example.unit)
+    const percent=Math.floor(100*net/example.unit)
+    const remaining=net-count*example.unit
+    const impact=count ? `${count} ${count===1?item.single:item.unit}${remaining?' + '+money(remaining)+' toward more care':''}` :
+      `${percent===0?'under 1':percent}% of one ${item.single}`
+    const origin=example===activeDrive ? example.id : 'Example'
+    set('giftImpact',`${origin} · At ${money(example.unit)} each, this would cover ${impact}.`)
+  }
+
+  // The recipient and note never reach this front-only artwork or the QR payload.
+  function drawInvitation() {
+    const current=publicSettings($('inviteCause').value)
+    const item=eventName(current)
+    const target=Drive.link(current).href
+    $('shareURL').value=target
+    set('copyDrive','Copy link')
+    const ctx=$('sharePoster').getContext('2d')
+    ctx.fillStyle='#fffdf4'
+    ctx.fillRect(0,0,1080,1350)
+    const front=Portrait.canvas(1080,720)
+    Card.draw(front,art,'front')
+    ctx.drawImage(front,0,0)
+    ctx.fillStyle='#dfefe5'
+    ctx.fillRect(25,735,1030,530)
+    ctx.fillStyle='#19324b'
+    ctx.font='bold 39px "DM Sans"'
+    ctx.fillText(`Demo drive · ${current.id}`,68,828,597)
+    ctx.font='800 84px Fraunces'
+    ctx.fillText(item.name,64,928,615)
+    ctx.font='600 40px "DM Sans"'
+    const units=unitName(current)
+    ctx.fillText(`${current.qty} ${units} at ${money(current.unit)} each`,68,1010,597)
+    ctx.fillStyle='#a43224'
+    ctx.font='750 47px "DM Sans"'
+    ctx.fillText(`Demo goal ${money(current.unit*current.qty)}`,68,1089,606)
+    ctx.fillStyle='#19324b'
+    ctx.font='650 36px "DM Sans"'
+    ctx.fillText('Scan to make your own pet postcard',68,1198,931)
+    paintQR(ctx,target,694,806,346)
+    ctx.fillStyle='#173653'
+    ctx.fillRect(25,1252,1030,84)
+    ctx.font='bold 39px "DM Sans"'
+    ctx.fillStyle='#fffdf4'
+    ctx.fillText('PAWPOST DEMO  /  NO MONEY COLLECTED',61,1309,951)
+    $('sharePoster').setAttribute('aria-label',`Front for ${art.name||'your pet'} and a demo QR for ${current.id}. ${item.name}, ${current.qty} ${units}.`)
+  }
+  function showInvitation() {
+    $('inviteCause').value=funds()
+    $('inviteCause').disabled=Boolean(activeDrive && activeDrive.fund===funds())
+    drawInvitation()
+    $('petInvite').showModal()
+    $('petInvite').scrollTop=0
   }
 
   function applyDrive(record) {
-    active=record
-    $('driveBanner').hidden=!active
-    if (active) {
-      for (const b of all('[name="fund"]')) b.checked=b.value===active.fund
-      set('inviteHeading',`${eventName(active).name} · ${active.id}`)
-      set('inviteHint',`Demo goal of ${money(active.unit*active.qty)} for ${active.qty} ${eventName(active).unit}.`)
-      changePlace(active.place)
+    activeDrive=record
+    $('driveBanner').hidden=!activeDrive
+    if (activeDrive) {
+      for (const b of all('[name="fund"]')) b.checked=b.value===activeDrive.fund
+      set('inviteHeading',`${eventName(activeDrive).name} · ${activeDrive.id}`)
+      set('inviteHint',`Demo goal of ${money(activeDrive.unit*activeDrive.qty)} for ${activeDrive.qty} ${unitName(activeDrive)}.`)
+      if (art.place!==activeDrive.place) changePlace(activeDrive.place).catch(()=>notify('Destination unavailable. Please pick another.'))
     }
     updateGift()
   }
@@ -144,7 +192,7 @@
     button.setAttribute('aria-pressed',String(show))
     button.textContent=show?'Back to studio':'Rescue kit'
     if(show) {
-      if(!settings) fillForm(active)
+      if(!settings) fillForm(activeDrive)
       $('driveTitle').focus({preventScroll:true})
     }
     window.scrollTo(0,0)
@@ -180,7 +228,7 @@
     $('invite').toBlob(blob=>{if(blob) download(blob,'invitation-'+id)})
   }
   $('unitGift').onclick=()=>{
-    $('customAmount').value=(Math.max(500,Drive.grossFor(active.unit))/100).toFixed(2)
+    $('customAmount').value=(Math.max(500,Drive.grossFor(publicSettings(funds()).unit))/100).toFixed(2)
     document.querySelector('[name="amount"][value="other"]').checked=true
     updateGift()
   }
@@ -205,5 +253,23 @@
     $('ledger').value=await file.text()
     computeReport()
   }
-  if(publicDrive) applyDrive(publicDrive)
+  $('inviteEditor').onclick=$('inviteFinish').onclick=showInvitation
+  $('inviteCause').onchange=drawInvitation
+  $('savePoster').onclick=()=>{
+    $('sharePoster').toBlob(blob=>{
+      if (blob) download(blob,'rescue-invitation')
+      else notify('Could not save the invitation. Copy the link instead.')
+    })
+  }
+  $('copyDrive').onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText($('shareURL').value)
+      set('copyDrive','Copied')
+    } catch {
+      $('shareURL').select()
+      set('copyDrive','Select & copy')
+    }
+  }
+  $('petInvite').onclose=()=>set('copyDrive','Copy link')
+  if(activeDrive) applyDrive(activeDrive)
 })()

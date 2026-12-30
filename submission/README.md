@@ -8,11 +8,11 @@ The [English walkthrough](https://raw.githubusercontent.com/tjyyy3/pawpost/main/
 
 | Time | What to look for |
 | --- | --- |
-| 00:00 | Milo sends a postcard from Langkawi. |
+| 00:00 | Milo sends a postcard from Langkawi, then previews the Kuala Lumpur birthday set. |
 | 00:18 | A fresh photo of Suki runs on this device. |
 | 00:36 | Quick mode misses a piece of cushion. The owner fixes it by hand. |
 | 00:48 | A personal note goes on the reverse. |
-| 00:55 | Estimated fees, a simulated gift and two PNG downloads. |
+| 00:55 | Estimated fees, a simulated gift, PNG downloads and an opt-in invitation. |
 | 01:15 | The rescue raises the example target from six to eight checkups, then reconciles a sample report. |
 | 01:36 | Held-out pet segmentation and the quality check's misses. |
 | 01:56 | Milo's fine fur against a bright sky, before and after. |
@@ -23,12 +23,18 @@ The [English walkthrough](https://raw.githubusercontent.com/tjyyy3/pawpost/main/
 | File | Caption |
 | --- | --- |
 | [Cover](cover.png) | A postcard from your pet. A gift for a rescue. |
-| [Studio](studio.png) | Pick a destination and preview the actual result before choosing a gift. |
+| [Studio](studio.png) | Download the free front or preview the supporter set. |
+| [Destinations](destinations.png) | Six Malaysian scenes. One portrait, computed once. |
+| [Gift set](gift-set.png) | A birthday in Kuala Lumpur, ready to preview before deciding. |
+| [Birthday studio](birthday.png) | A birthday greeting changes the front and suggests an editable note on the back. |
+| [Greeting](greeting.png) | An optional single image combines the front with the private message for Mum. |
 | [Fur comparison](fur-comparison.png) | One upload, two local models. Look at the fringe around Milo's ears. |
 | [Message](message.png) | The pet becomes the stamp on a private note. |
 | [Gift](gift.png) | A simulated RM 15 gift leaves RM 13.55 for vet visits after example fees. |
 | [Rescue kit](rescue-kit.png) | The rescue sets a count and a unit cost, then shares a QR invitation. |
 | [Report](settlement.png) | Two settled gifts and a refund fee leave RM 40.50 for CARE-01. |
+
+[Download Milo’s birthday set](Milo-gift-set.zip) for four example PNGs. The ZIP and greeting are intended for a private recipient. The [public demo invitation](pet-invitation.png) leaves out the recipient and message.
 
 ## Hands-on checks
 

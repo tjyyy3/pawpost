@@ -2,22 +2,23 @@
 
 [Make a postcard](https://tjyyy3.github.io/pawpost/) · [Try a shelter invitation](https://tjyyy3.github.io/pawpost/?id=CARE-01&fund=vet&place=penang&qty=6&unit=4500) · [Source](https://github.com/tjyyy3/pawpost) · [Notebook source](https://github.com/tjyyy3/pawpost/blob/main/submission/Pawpost.ipynb)
 
-## A reason to give
+## Why give when a screenshot is free?
 
-Milo has never been to Langkawi. His owner can still send Mum a postcard from the beach, complete with his portrait, a handwritten-style message and a tiny stamp of his face.
+Milo has never been to Kuala Lumpur. His owner can still send Mum a birthday card from the Twin Towers, with a note from Milo and his own portrait on the stamp.
 
-Pet owners are the prospective donors. A rescue can send its supporters a link to a specific need, such as six vet visits. In return for a small gift, an owner gets a personalized digital souvenir to keep or share with family. The owner previews the actual result before choosing an amount. We offer a starting gift of RM 5 and show the estimated fees and proceeds. The proposed pilot would test whether that exchange earns more for a rescue than a direct appeal.
+The sender is the prospective donor. Anyone can save a clean **1200 × 800 front for free**. A simulated gift from RM 5 adds the front and the private message side at 1800 × 1200, a 1080 × 1920 phone wallpaper and a 1080 × 1080 cut-edge stamp. Every amount gets the same set. Preview all four, download them separately or take a ZIP. For a private chat, save both sides as a single greeting. The value we want to test is whether a useful personal gift makes a rescue appeal worth acting on.
 
-**The prototype collects no money.** All causes, gifts, reports and payment confirmations are simulated. The example animals and scenery are AI-generated. This is an independent competition project.
+**No real money changes hands.** Animals and scenery are generated illustrations or sample photos. All causes, prices, transactions and proposed payouts are examples. This independent competition demo has no sponsor or shelter affiliation.
 
-## Try both sides of the drive
+## Try it as an owner and a volunteer
 
-1. Upload an unfamiliar JPG, PNG or WebP, or use [Suki](https://raw.githubusercontent.com/tjyyy3/pawpost/main/submission/fresh-photo.webp), a fourth photo outside the presets. Choose Penang and compare Quick with **Refine fur**. Suki's cushion is an example of a background mistake that passes the first quality check.
-2. Adjust the portrait, paint out a stray patch or keep the entire photo in a frame. Flip the card, write a note and simulate a gift. Download the two 1800 × 1200 PNGs. Sharing offers only the front, keeping the message out of the share sheet.
-3. Open **Rescue kit**. Six checkups at RM 45 set a target of RM 270. A volunteer can download an invitation with a QR code. Its URL contains only public drive settings. Try the donor view. RM 47.42 covers one RM 45 checkup after our example fee.
-4. In **Check settled gifts**, load the example for CARE-01. Two unique settled gifts leave RM 41.65. A refunded gift costs another RM 1.15 in retained fees. The report shows RM 40.50 net and RM 229.50 remaining. It excludes pending, duplicate and off-drive gifts, and flags conflicts for review.
+1. Upload [Suki](https://raw.githubusercontent.com/tjyyy3/pawpost/main/submission/fresh-photo.webp) or an unfamiliar photo. The studio shows a frame immediately. Keep it on a slow connection, or let the local model finish. Suki’s cushion is a background mistake that escapes the first quality check. Paint it out or compare Fine fur.
+2. Choose one of six Malaysian scenes. Switch from a travel card to a birthday or adoption greeting. Your own text survives a change of occasion. The same mask supplies every preview.
+3. Download the free front and choose a separate rescue invitation. Its QR leads back to the studio with public campaign settings. The recipient, message and uploaded image stay out of the URL. The image you explicitly download or share still contains your pet.
+4. Open **Rescue kit**. Six vet checkups at RM 45 make a RM 270 target. A RM 15 gift leaves RM 13.55, about 30% of one checkup. Choosing a full checkup proposes RM 47.42 including the illustrative fee.
+5. Load the CARE-01 sample in **Check settled gifts**. Two unique settled gifts leave RM 41.65. Retaining a refunded gift’s fee costs RM 1.15. The report shows RM 40.50 net and RM 229.50 still needed. Pending, duplicate and off-drive rows add no credit. Conflicting amounts stop the calculation.
 
-A CSV cannot authenticate a payment. In a live pilot a verified rescue would own a hosted checkout and receive funds directly. An approved server record would determine the beneficiary and campaign terms. We would verify signed processor events, reconcile each payment ID once, account for refunds and disputes, and rate-limit checkout creation. Clicks, shares, editable links and local files would never trigger a payout.
+The invitation links exclusively to this demonstration. In a live pilot a verified rescue would receive money through its own hosted checkout. An approved server record would set beneficiary and terms. We would rate-limit checkout creation, verify signed payment events and reconcile once per payment ID, including disputes and refunds. Local CSV files, QR parameters, clicks and shares cannot establish receipt or authorize a transfer.
 
 ## What the model changes
 
@@ -43,10 +44,14 @@ A fixed ellipse scored 50.4% labelled IoU. The paired gain from Quick to Fine wa
 
 On a paired 370-image test subset, balanced edge error averaged 6.96% for plain Quick, 6.91% after guidance and 4.67% for Fine. Fine lost less foreground while retaining more background. Its lower average comes from larger gains on a subset. It reduced this error on 169 of 370 photos. The annotations cannot measure exact translucent hair colour. These tests measure pet separation. They provide no evidence of willingness to pay.
 
+## When is the large model worth waiting for?
+
+The studio shows a warning when an outline needs review. Fine fur is always optional on a successful new cutout. We replayed the existing rule after seeing aggregate results, with no new threshold fitting. Assume all 494 warned owners request Fine, with the original estimate retained for five unusable Fine results. This yields 91.33% mean IoU versus 88.08% for a random policy at the same request rate. The warning policy rescues 305 poor outlines and creates 13 new ones. Average incremental model data per cold upload falls to 12.4 MB from 92.1 MB for universal refinement. This is a policy simulation. Actual choices remain unmeasured.
+
 ## One month with 1,000 active users
 
-At [3% plus RM 1 per domestic card payment](https://stripe.com/en-my/payments/pricing), a RM 15 gift leaves RM 13.55. Assuming 20 gifts, gross proceeds are RM 300 and fees RM 29, leaving **RM 271**. Five gifts leave RM 67.75. With 20 gifts, two full refunds, retained fees and an illustrative RM 50 hosting bill, RM 191 remains before taxes, labour and other costs. At zero gifts that same bill creates a RM 50 loss.
+At [3% plus RM 1 per domestic card payment](https://stripe.com/en-my/payments/pricing), twenty gifts of RM 15 would raise RM 300 gross. Fees of RM 29 leave **RM 271**. The 2% assumption has no observed conversion data. At RM 5, fees take 23%, and it takes 71 gifts to match the same monthly net. A RM 30 option needs 10. We keep RM 15 as an editable example. With twenty RM 15 gifts, two full refunds, retained fees and an illustrative RM 50 hosting bill, RM 191 remains before taxes, labour and other expenses. With zero gifts that bill creates a RM 50 loss.
 
-The demo costs RM 0 for server inference and RM 0 for static hosting within free limits. Devices supply compute and data. Estimate 3 MB per cold start, another 15.9 MB for a first upload and 92.1 MB for optional Fine fur. With 500 uploads and 100 Fine users that is about 20 GB. If everyone downloads both models, about 111 GB exceeds the [100 GB monthly soft limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). GitHub Pages hosts only this simulation. A live pilot needs suitable hosting and payment infrastructure.
+Within free limits the demo costs RM 0 for hosting and RM 0 for server inference. Devices supply compute and data. The initial screen uses about 1.7 MB, including six small thumbnails. Full-size destinations load on selection. For 1,000 cold starts, one additional scene each, 500 new uploads (about 16 MB each) and 100 Fine requests, decoded assets total about 19.3 GB. HTTP compression and repeat visits affect actual traffic. If everyone tries every backdrop and both models the decoded total approaches 112 GB, enough to risk the [100 GB monthly soft limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). GitHub Pages only hosts the simulation. A live pilot needs appropriate hosting and payment infrastructure.
 
-The next test would randomly assign consenting visitors to the same rescue appeal with or without the postcard. Compare 30-day net settled MYR per assigned visitor after fees, refunds and hosting. Track completion on slower devices, correction rates and complaints alongside revenue.
+The next test would randomly assign consenting visitors to the same rescue appeal with or without the postcard offer. Compare 30-day settled MYR per assigned visitor after fees, refunds and hosting. Include everyone who only saves a free card. Track slow-device completion, corrections, refunds and complaints alongside revenue.

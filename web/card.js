@@ -3,10 +3,23 @@ const Card = (() => {
   const W = 1800, H = 1200
   const cream = '#fffdf4', blue = '#173653', red = '#c53825'
   const places = {
-    langkawi: {name: 'Langkawi', ink: '#014c57', script: '#b43222', lift: 0, size: 173},
-    penang: {name: 'Penang', ink: '#a02b1d', script: '#173653', lift: 142, size: 193},
-    highlands: {name: 'Cameron Highlands', ink: '#214736', script: '#9b2529', lift: 0, size: 132}
+    langkawi: {name:'Langkawi', ink:'#014c57', script:'#b43222', size:173},
+    kl: {name:'Kuala Lumpur', ink:'#ffdf8b', script:'#ffefe0', edge:'#09324e', size:129, lines:['Kuala','Lumpur'], lift:50},
+    penang: {name:'Penang', ink:'#a02b1d', script:'#173653', lift:152, size:193},
+    sabah: {name:'Sabah', ink:'#463370', script:'#902247', size:196},
+    melaka: {name:'Melaka', ink:'#154c51', script:'#98281c', lift:158, size:190},
+    highlands: {name:'Cameron Highlands', ink:'#214736', script:'#9b2529', size:132, lines:['Cameron','Highlands']}
   }
+  const occasions = {
+    travel: {label:'Just because', note:'Wish you were here! I found the best spot in the sun and saved you a seat.'},
+    birthday: {label:'Birthday', lines:['Happy','Birthday!'], note:'If I could wrap up my favourite walk and give it to you, I would. Until then, here’s a birthday kiss.'},
+    adoption: {label:'Adoption day', lines:['Happy','Gotcha Day!'], note:'I still remember our first ride home. You opened the door and my whole world got bigger.'},
+    thanks: {label:'Thank you', lines:['Thank you!'], note:'For all the early mornings, late nights and little things you do for me. I notice every one.'},
+    raya: {label:'Hari Raya', lines:['Selamat','Hari Raya'], note:'Selamat Hari Raya! May your home be full of laughter, long visits and a little space beside you for me.'},
+    lunar: {label:'Lunar New Year', lines:['Happy Lunar','New Year!'], note:'Wishing you a happy new year, good health and a home full of familiar footsteps.'},
+    memory: {label:'In memory', lines:['Always','with us'], note:'I still look for you in the patch of sunlight by the window. Thank you for all the days we shared.'}
+  }
+  const sizes = {front:[W,H], back:[W,H], phone:[1080,1920], stamp:[1080,1080]}
   const images = new Map()
   const src = name => window.localPictures?.[name] ?? `assets/pictures/${name}.webp`
 
@@ -14,7 +27,10 @@ const Card = (() => {
     if (!images.has(name)) {
       const image = new Image()
       image.src = src(name)
-      images.set(name, image.decode().then(() => image))
+      images.set(name, image.decode().then(() => image, error => {
+        images.delete(name)
+        throw error
+      }))
     }
     return images.get(name)
   }
@@ -100,27 +116,29 @@ const Card = (() => {
     if (width > max) ctx.font = font(size*max/width)
   }
 
-  function title(ctx, location) {
+  function title(ctx, location, occasion) {
+    const greeting = occasions[occasion]?.lines
     ctx.save()
     ctx.translate(109,151)
     ctx.rotate(-.065)
     ctx.lineJoin = 'round'
     ctx.fillStyle = location.script
-    ctx.font = '700 80px Caveat'
-    ctx.fillText('Greetings from', 15, -11)
-    const lines = location.name === 'Cameron Highlands' ? ['Cameron','Highlands'] : [location.name]
+    const opening = greeting ? 'From '+location.name : 'Greetings from'
+    fit(ctx,opening,s=>`700 ${s}px Caveat`,80,773)
+    ctx.fillText(opening,15,-11)
+    const lines = greeting || location.lines || [location.name]
+    const typeSize = greeting ? (lines.length===1 ? 164 : 129) : location.size
     lines.forEach((word,i) => {
-      const y = 22 + location.size*.71 + i*111
-      fit(ctx, word, size => `900 ${size}px Fraunces`, location.size, 799)
+      const y = 22 + typeSize*.71 + i*116
+      fit(ctx, word, size => `900 ${size}px Fraunces`, typeSize, 799)
       ctx.lineWidth = 14
-      ctx.strokeStyle = cream
+      ctx.strokeStyle = location.edge || cream
       ctx.strokeText(word,0,y)
       ctx.fillStyle = location.ink
       ctx.fillText(word,0,y)
     })
     ctx.restore()
   }
-
 
   function cover(ctx, photo, x, y, w, h, factor=1, dx=0, dy=0) {
     const scale = Math.max(w/photo.width, h/photo.height)*factor
@@ -175,11 +193,10 @@ const Card = (() => {
     } else ctx.drawImage(scenery,41,41,1718,1028)
     postmark(ctx,1655,138,.84,location.ink)
     portrait(ctx,art)
-    title(ctx,location)
+    title(ctx,location,art.occasion)
     ctx.restore()
     ctx.fillStyle = blue
-    const name = art.name.trim() || 'Your friend'
-    const sign = `With love, ${name}`
+    const sign = signature(art)
     fit(ctx,sign,s=>`700 ${s}px Caveat, "DM Sans", sans-serif`,76,1080)
     ctx.fillText(sign,73,1150)
     heart(ctx,105+ctx.measureText(sign).width,1128,45,red)
@@ -258,9 +275,9 @@ const Card = (() => {
       size -= 2
     } while (size >= 26)
     lines.forEach((line,i)=>ctx.fillText(line,128,311+i*size*1.12,836))
-    const signature = 'With love, '+(art.name.trim() || 'Your friend')
-    fit(ctx,signature,s=>`700 ${s}px Caveat, "DM Sans", sans-serif`,83,809)
-    ctx.fillText(signature,126,1031)
+    const closing = signature(art)
+    fit(ctx,closing,s=>`700 ${s}px Caveat, "DM Sans", sans-serif`,83,809)
+    ctx.fillText(closing,126,1031)
     ctx.save()
     ctx.translate(1515,271)
     ctx.rotate(.075)
@@ -273,7 +290,10 @@ const Card = (() => {
     ctx.strokeRect(-127,-155,254,310)
     ctx.fillStyle = blue
     ctx.fillRect(-110,-136,220,272)
-    cover(ctx,art.subject.photo,-102,-128,204,210)
+    ctx.save()
+    ctx.translate(-102,-128)
+    souvenir(ctx,art,204,210)
+    ctx.restore()
     ctx.fillStyle = cream
     ctx.font = 'bold 23px "DM Sans"'
     ctx.textAlign = 'center'
@@ -298,24 +318,107 @@ const Card = (() => {
     ctx.fillText(places[art.place].name+'  /  Malaysia',1153,1053)
   }
 
-  function draw(canvas, art, side) {
-    if (!art.subject || !art.scenery) return
-    const ctx = canvas.getContext('2d')
+  function signature(art) {
+    const prefix = art.occasion==='memory' ? 'Remembering ' : 'With love, '
+    return prefix+(art.name.trim() || 'Your friend')
+  }
+
+  // Reuse the same alpha and colour estimate in all formats, including the tiny stamp.
+  function souvenir(ctx,art,w,h,wallpaper=false) {
+    const {scenery,subject,view} = art
+    const {pet,photo,box} = subject
+    const {x,y,scale} = view
     ctx.save()
-    ctx.scale(canvas.width/W,canvas.height/H)
-    ctx.fillStyle = cream
-    ctx.fillRect(0,0,W,H)
-    ctx.imageSmoothingQuality = 'high'
-    if (side==='back') back(ctx,art)
-    else front(ctx,art)
+    ctx.beginPath()
+    ctx.rect(0,0,w,h)
+    ctx.clip()
+    if (!art.useMask || !pet) {
+      const zoom = Math.max(1,scale)
+      const ratio = Math.max(w/photo.width,h/photo.height)*zoom
+      const clamp = (offset,limit)=>Math.max(-limit,Math.min(limit,offset))
+      cover(ctx,photo,0,0,w,h,zoom,clamp(x*w/714,(ratio*photo.width-w)/2),clamp(y*h/757,(ratio*photo.height-h)/2))
+    } else {
+      if (wallpaper) {
+        // Keep a quiet sky behind the phone's clock. Preserve the landmarks to the left.
+        const split = Math.round(scenery.height*.14)
+        const sky = Math.round(h*.25)
+        const sw = Math.round(scenery.width*.61)
+        const sx = Math.round(scenery.width*({kl:.16,melaka:.04,sabah:.08}[art.place] || 0))
+        ctx.drawImage(scenery,sx,0,sw,split,0,0,w,sky+1)
+        ctx.drawImage(scenery,sx,split,sw,scenery.height-split,0,sky,w,h-sky)
+      } else {
+        const offset = art.place==='kl' ? scenery.width*.135 : 0
+        ctx.drawImage(scenery,offset,0,scenery.width*.84,scenery.height,0,0,w,h)
+      }
+      const frameW = w*(wallpaper ? .84 : .86)
+      const frameH = h*(wallpaper ? .49 : .94)
+      const fitScale = Math.min(frameW/(box.w*pet.width),frameH/(box.h*pet.height))
+      const pw = pet.width*fitScale*scale, ph = pet.height*fitScale*scale
+      const cx = w*(wallpaper ? .596 : .586)+x*frameW/924
+      const foot = h*1.012+y*frameH/943
+      ctx.drawImage(pet,cx-(box.x+box.w/2)*pw,foot-(box.y+box.h)*ph,pw,ph)
+    }
     ctx.restore()
   }
 
-  function exportSide(art,side) {
-    const output = Portrait.canvas(W,H)
+  function stamp(ctx,art) {
+    const place = places[art.place]
+    ctx.fillStyle = cream
+    ctx.fillRect(14,14,1052,1052)
+    ctx.fillStyle = blue
+    ctx.fillRect(58,58,964,964)
+    ctx.save()
+    ctx.translate(75,75)
+    souvenir(ctx,art,930,739)
+    ctx.restore()
+    ctx.fillStyle = blue
+    ctx.fillRect(75,814,930,191)
+    ctx.fillStyle = cream
+    const name = art.name.trim() || 'Your friend'
+    fit(ctx,name,s=>`850 ${s}px Fraunces, "DM Sans", sans-serif`,96,730)
+    ctx.fillText(name,97,921)
+    ctx.letterSpacing = '4px'
+    ctx.font='bold 33px "DM Sans"'
+    ctx.fillText(place.name.toUpperCase()+'   /   MALAYSIA',101,980,774)
+    ctx.letterSpacing = '0px'
+    paw(ctx,927,907,3.3,'#f4b85f')
+    ctx.save()
+    ctx.globalCompositeOperation='destination-out'
+    for (let i=0;i<26;i++) {
+      const p=40+40*i
+      for (const [x,y] of [[p,14],[p,1066],[14,p],[1066,p]]) {
+        ctx.beginPath()
+        ctx.arc(x,y,12,0,Math.PI*2)
+        ctx.fill()
+      }
+    }
+    ctx.restore()
+  }
+
+  function draw(canvas, art, side) {
+    if (!art.subject || !art.scenery) return
+    const ctx = canvas.getContext('2d')
+    const [w,h] = sizes[side]
+    ctx.save()
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    ctx.scale(canvas.width/w,canvas.height/h)
+    if (side==='phone') souvenir(ctx,art,w,h,true)
+    else if (side==='stamp') stamp(ctx,art)
+    else {
+      ctx.fillStyle = cream
+      ctx.fillRect(0,0,W,H)
+      ctx.imageSmoothingQuality = 'high'
+      if (side==='back') back(ctx,art)
+      else front(ctx,art)
+    }
+    ctx.restore()
+  }
+
+  function exportSide(art,side,dimensions=sizes[side]) {
+    const output = Portrait.canvas(...dimensions)
     draw(output,art,side)
     return new Promise((resolve,reject)=>output.toBlob(b=>b ? resolve(b) : reject(new Error('Could not encode image.')), 'image/png'))
   }
 
-  return {W, H, places, src, load, draw, exportSide}
+  return {W, H, places, occasions, sizes, src, load, draw, exportSide}
 })()

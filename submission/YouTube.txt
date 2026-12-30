@@ -1,6 +1,6 @@
 Pawpost | A postcard from your pet, a gift for a rescue | PetFinder.my AI Fur Good
 
-Make a digital postcard from a pet photo, write a note and see how a small gift could help cover vet visits. A rescue can share a costed invitation and check a settlement report locally.
+Choose from six Malaysian destinations. Download a free postcard front, preview a private note, phone wallpaper and pet stamp, and see how a small gift could help with a checkup. A rescue can share a costed invitation and check a settlement report locally.
 
 Try the studio
 https://tjyyy3.github.io/pawpost/
@@ -11,7 +11,7 @@ https://tjyyy3.github.io/pawpost/?id=CARE-01&fund=vet&place=penang&qty=6&unit=45
 Code, notebook and methods
 https://github.com/tjyyy3/pawpost
 
-00:00 Meet Milo
+00:00 Meet Milo and preview the birthday gift set
 00:18 Upload Suki and fix a missed edge
 00:48 Write a note and simulate a gift
 01:15 Create a rescue drive and check a report

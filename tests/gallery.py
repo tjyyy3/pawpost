@@ -16,6 +16,40 @@ def gallery(browser, url, out):
         page.screenshot(path=out/f'{name}.png',full_page=True,animations='disabled')
 
     shot('studio')
+    place_names=list(page.evaluate('Object.keys(Card.places)'))
+    faces=[]
+    for place in place_names:
+        page.click(f'[data-place="{place}"]')
+        page.wait_for_function('place=>art.place===place && !loadingPlace',arg=place)
+        faces.append(page.evaluate("document.querySelector('#postcard').toDataURL()"))
+    proofs=browser.new_page(viewport=dict(width=1800,height=1036))
+    proofs.goto(url)
+    proofs.wait_for_selector('#give:enabled')
+    proofs.evaluate("""async sources=>{
+       document.body.innerHTML=`<section class="proofs"><h1>Six stops with Milo.</h1>
+       <strong><img src="pawpost.svg" alt=""> Pawpost</strong><div class="prints"></div></section>`
+       for(const source of sources){
+         const img=new Image()
+         img.src=source
+         document.querySelector('.prints').appendChild(img)
+       }
+       await Promise.all([...document.images].map(img=>img.decode()))
+    }""",faces)
+    proofs.add_style_tag(content="""
+      .proofs{display:grid;grid-template-columns:1fr auto;align-items:center;background:#e1ede6;
+              padding:44px 58px 56px;height:1036px;row-gap:24px}
+      .proofs h1{font:760 68px var(--serif);letter-spacing:-2px}
+      .proofs strong{display:flex;align-items:center;gap:10px;font:800 39px var(--serif);letter-spacing:-1.2px}
+      .proofs strong img{width:56px}
+      .prints{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:46px 32px}
+      .prints img{width:100%;box-shadow:0 7px 15px #17365320,0 15px 45px -25px #17365330;transform:rotate(-1.5deg)}
+      .prints img:nth-child(even){transform:rotate(1.35deg)}
+    """)
+    proofs.evaluate('document.fonts.ready')
+    proofs.screenshot(path=out/'destinations.png')
+    proofs.close()
+    page.click('[data-place="langkawi"]')
+    page.wait_for_function("art.place==='langkawi' && !loadingPlace")
     page.click('#message summary')
     page.fill('#recipient','Mum')
     page.fill('#note','I found the best spot on the beach and saved you a seat. Wish you were here!')

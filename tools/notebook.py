@@ -183,6 +183,47 @@ right.set_title('When to ask for a second look',loc='left',color=ink,fontweight=
 show(fig,'quality.png')
 """,True)
 cell("""
+## What if only warned owners choose Fine fur?
+
+This follow-up uses the original, frozen Quick review rule. We added this question after seeing the aggregate test results. It is a descriptive policy replay on the same images, with no new model fitting or threshold search. The app suggests looking at the edges and leaves the 92 MB download optional. No one has measured whether an owner accepts the suggestion.
+
+For each photo with a Quick warning, assume the user requests Fine. If its foreground coverage falls outside the usable range, the studio keeps the initial version. The random baseline is the expected result of requesting Fine independently at the same average rate. The last row includes the fallback, so it can differ from raw Fine. The computation uses one cold upload per image. A retained Quick score remains a mask score even if the interface shows the original frame.
+""")
+cell("""
+# Reuse the existing review threshold. Retain the first mask when a Fine result is unusable.
+assert q.id.equals(f.id)
+quick_iou=q.mask_iou.to_numpy()
+fine_iou=f.mask_iou.to_numpy()
+offered=q.review.to_numpy(dtype=bool)
+usable=~f.unusable.to_numpy(dtype=bool)
+adopt=offered & usable
+guided=np.where(adopt,fine_iou,quick_iou)
+# This is an analysis of reference masks. The original frame is never scored as a cutout.
+policy_metrics={}
+for label,requests in [('Quick only',np.zeros(len(q))),('Random at the same rate',np.full(len(q),offered.mean())),
+                       ('On a Quick warning',offered.astype(float)),('Always request Fine',np.ones(len(q)))]:
+    mixed=requests*usable
+    policy_metrics[label]=[100*requests.mean(), 100*np.mean(quick_iou+mixed*(fine_iou-quick_iou)),
+        np.sum((quick_iou<.8)+mixed*((fine_iou<.8).astype(int)-(quick_iou<.8).astype(int))),
+        np.sum(mixed*(quick_iou<.8)*(fine_iou>=.8)),np.sum(mixed*(quick_iou>=.8)*(fine_iou<.8)),
+        requests.mean()*92.1]
+policies=pd.DataFrame.from_dict(policy_metrics,orient='index',columns=['Request %','Mean IoU %','Under 0.80','Recovered','New misses','Extra MB / cold upload'])
+display(policies.round(2))
+policies.to_csv(destination/'request-policy.csv')
+print('Warning offers',offered.sum(),'usable results',adopt.sum(),'unchanged after invalid Fine',sum(offered & ~usable))
+assert np.allclose(guided[~adopt],quick_iou[~adopt])
+assert np.isclose(policies.loc['On a Quick warning','Mean IoU %'],100*guided.mean())
+effect=(guided-quick_iou)-offered.mean()*usable*(fine_iou-quick_iou)
+stats=pd.DataFrame({'value':effect,'breed':q.breed}).groupby('breed').value.agg(['sum','size']).to_numpy()
+bootstrap=np.random.default_rng(271).integers(len(stats),size=(2000,len(stats)))
+samples=stats[bootstrap].sum(axis=1)
+print('Guided minus random, pp at fixed reference share',round(effect.mean()*100,2),
+      '95% breed cluster interval',np.round(np.quantile(100*samples[:,0]/samples[:,1],[.025,.975]),2))
+""",True)
+cell("""
+The 494 warning cases yield 489 usable Fine masks. Under full acceptance, the mean reaches 91.33% compared with 88.08% at the same random request rate. The conditional rule recovers 305 poor outlines and creates 13 new ones. With a cold cache, Fine adds about 12.4 MB per new photo on average under this scenario. The bootstrap interval groups by breed and holds the reference request share fixed. Unknown hair pixels, user choices, device failures and framing preferences are outside the simulation.
+""")
+cell("""
 ## 4 · The visible edge matters
 
 We fixed the quick RGB-guidance settings on 148 development photos (four per breed) after inspecting rough fur against the postcard sky. This part of the analysis followed the first product review. We chose each subset by sorting a fixed hash of the image ID within breed. The paired audit below takes ten test images per breed, 370 in total.
@@ -242,16 +283,37 @@ print('RM 50 in fixed monthly hosting would require',
 print('Amount to cover one RM 45 unit after our example fees:',minimum_gross(4500)/100)
 """,True)
 cell("""
-There is no remote inference service. The device performs the computation. An illustrative month with 1,000 cold starts, 500 new uploads and 100 users trying Fine fur transfers roughly 20 GB of uncompressed assets. Actual transfer depends on caching, compression and repeats. Downloads of finished PNGs come from local memory. The app does not send the image, message or CSV.
+## How many smaller gifts would match the reference month?
+
+A free front provides something worth keeping even at zero spend. The demo gift adds both high-resolution sides, a lock-screen wallpaper and a portrait stamp. Any amount from RM 5 has the same benefits. The question is how much more often a smaller gift would have to be chosen to match twenty gifts of RM 15. This comparison holds visitor count, fixed costs and refund rates constant at 1,000, RM 0 and zero respectively.
+""")
+cell("""
+target_sen=20*net(1500)
+fee_rows=[]
+for amount in [500,1000,1500,3000]:
+    count=(target_sen+net(amount)-1)//net(amount)
+    fee_rows.append([amount/100,100*processor(amount)/amount,net(amount)/100,
+                     count,count/10,net(amount)*count/100])
+thresholds=pd.DataFrame(fee_rows,columns=['Gift RM','Fee %','Net RM','Gifts to match','Conversion %','Net at threshold RM'])
+display(thresholds.round(2))
+assert thresholds['Gifts to match'].tolist()==[71,32,20,10]
+print('Vet checkup example, fraction covered by RM 15:',round(net(1500)/4500,3))
+assert minimum_gross(4500)==4742 and net(4741)<4500 and net(4742)==4500
+""",True)
+cell("""
+RM 5 is an accessible choice and loses 23% to example fees. Matching the reference proceeds needs 71 of 1,000 visitors at that amount. A larger suggested gift can reduce conversion. These thresholds do not tell us which asking price will work. They explain why the demo retains RM 15 as an editable example and shows the net amount next to the unit cost.
+""")
+cell("""
+There is no remote inference service. The device performs the computation. The initial studio with six thumbnails transfers about 1.7 MB in decoded assets. Full scenes load when selected. Assume 1,000 cold starts, one more destination each, 500 new uploads and 100 Fine requests. That gives about 19.3 GB of decoded assets. Standard HTTP compression may reduce network bytes. Actual transfer depends on caching, compression and repeats. Downloads of finished PNGs come from local memory. The app does not send the image, message or CSV.
 
 **A rescue-facing check.** The sample drive targets six visits at RM 45 each. Two unique settled gifts of RM 15 and RM 30 contribute RM 41.65 after fees. An extra refund retains RM 1.15 in this conservative model. A duplicate, pending event and off-drive payment add no credit. The remaining gap is RM 229.50. This is a local rehearsal using [anonymous event rows](https://github.com/tjyyy3/pawpost/blob/main/submission/sample-drive.csv). Only a trusted processor can establish that money was received.
 """)
 cell("""
-def monthly_gb(visitors=1000,uploads=500,fine=100):
+def monthly_gb(visitors=1000,uploads=500,fine=100,extra_scenes=1):
     # Rounded decimal MB of the three independently loaded asset groups.
-    return (3.0*visitors + 15.9*uploads + 92.1*fine)/1000
+    return ((1.7+.39*extra_scenes)*visitors + 16.0*uploads + 92.1*fine)/1000
 print('Illustrative uncompressed transfer, GB:',round(monthly_gb(),2))
-print('Stress case, every visitor downloads both engines, GB:',round(monthly_gb(1000,1000,1000),2))
+print('Stress case, every visitor tries all six destinations and both engines, GB:',round(monthly_gb(1000,1000,1000,5),2))
 reported=net(1500)+net(3000)-processor(500)
 print('Sample net and remaining gap, RM:',reported/100,(6*4500-reported)/100)
 assert reported==4050
@@ -259,7 +321,7 @@ assert reported==4050
 cell("""
 ## 6 · What would change our mind?
 
-A rescue could randomize consenting visitors between a standard appeal and an otherwise identical postcard drive. The primary outcome would be net settled MYR per assigned visitor over 30 days, after refunds, fees and hosting. Track time to download, opt-outs, cases needing a correction and repeat exposure. The pilot should use an approved hosted checkout, signed processor events and a server-side event ledger, with no rewards for raw clicks. Stop on erroneous routing or unexpected photo transmission.
+Test two arms with the same verified partner, cause, payment options and acquisition channel. Randomize consenting visitors to a standard appeal or to the appeal with a free postcard and optional gift set. Count everyone assigned, including people who leave with just the free image. The primary outcome would be net settled MYR per assigned visitor over 30 days, after refunds, fees and hosting. Track time to download, opt-outs, cases needing a correction and repeat exposure. Only verified settlements count. The pilot needs rescue-controlled checkout, signed processor events, deduplication by payment ID and a review of chargebacks. A click, trial download or local CSV cannot verify a donation. Stop on erroneous routing or unexpected photo transmission.
 
 High mask overlap alone says nothing about willingness to pay. Until this experiment runs, the economic results remain scenarios. The model checks only flag possible mask problems. They do not authenticate shelters or infer an animal’s needs.
 

@@ -49,9 +49,11 @@
       <svg class="trail" viewBox="0 0 800 640" aria-hidden="true" preserveAspectRatio="none">
         <path d="M-16 117Q38 31 170 60C312 93 362-34 390 12S324 24 392-22M773 110C847 191 643 426 735 527Q761 575 827 529M-12 551Q80 504 112 580T293 665"/>
       </svg>
-      <div class="switch" role="group" aria-label="Postcard side">
+      <div class="switch" role="group" aria-label="Preview your gift set">
         <button data-side="front" aria-pressed="true">Front</button>
         <button data-side="back" aria-pressed="false">Back</button>
+        <button data-side="phone" aria-pressed="false">Wallpaper</button>
+        <button data-side="stamp" aria-pressed="false">Stamp</button>
       </div>
       <div class="desk">
         <div id="paper" class="paper">
@@ -76,12 +78,12 @@
   <section id="right" aria-label="Postcard controls">
     <div id="editor" class="panel">
       <h1 tabindex="-1">Make a postcard</h1>
-      <p class="intro">Turn a pet photo into a gift for a rescue.</p>
+      <p class="intro">A card for someone you love, a gift for a rescue.</p>
       <div id="driveBanner" hidden><strong id="inviteHeading"></strong><button id="clearDrive" aria-label="Leave this drive"><svg class="icon"><use href="#x"/></svg></button><p id="inviteHint"></p></div>
       <div class="control">
         <div class="heading"><span>Your pet’s photo</span><small>or try a sample</small></div>
         <div class="photos">
-          <button id="pickPhoto" class="upload"><svg class="icon"><use href="#upload"/></svg>Upload photo</button>
+          <button id="pickPhoto" class="upload"><svg class="icon"><use href="#upload"/></svg><span>Upload photo<small id="firstUse">First use · ~16 MB</small></span></button>
           <input id="uploadInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
           <div class="samples" role="group" aria-label="Try a sample pet">
             <button data-pet="milo" aria-label="Use Milo, golden retriever" aria-pressed="true"><img alt="" src="assets/pictures/milo.webp" width="52" height="52"></button>
@@ -89,19 +91,27 @@
             <button data-pet="bean" aria-label="Use Bean, small dog" aria-pressed="false"><img alt="" src="assets/pictures/bean.webp" width="52" height="52"></button>
           </div>
         </div>
+        <div id="quickWait" hidden>
+          <label for="quickLoad" id="quickLabel">Loading cutout tools…</label>
+          <progress id="quickLoad" max="100"></progress>
+          <button class="link" id="frameNow" type="button">Use original now</button>
+        </div>
+        <button class="link" id="retryQuick" hidden>Try automatic cutout</button>
         <p role="alert" id="photoError" hidden></p>
       </div>
-      <div class="control">
-        <label class="heading" for="petName">Pet’s name</label>
-        <div class="input-box"><input id="petName" autocomplete="off" value="Milo" placeholder="Your pet’s name" maxlength="28" dir="auto"><span id="nameCount">4 / 28</span></div>
+      <div class="control identity">
+        <div>
+          <label class="heading" for="petName">Pet’s name</label>
+          <div class="input-box"><input id="petName" autocomplete="off" value="Milo" placeholder="Pet’s name" maxlength="28" dir="auto"><span id="nameCount">4 / 28</span></div>
+        </div>
+        <div>
+          <label class="heading" for="occasion">Occasion</label>
+          <select id="occasion"></select>
+        </div>
       </div>
       <fieldset class="control destinations">
         <legend class="heading">Pick a destination</legend>
-        <div class="locations">
-          <button aria-pressed="true" data-place="langkawi"><span class="thumb"><img alt="" src="assets/pictures/langkawi.webp"></span>Langkawi</button>
-          <button aria-pressed="false" data-place="penang"><span class="thumb"><img alt="" src="assets/pictures/penang.webp"></span>Penang</button>
-          <button aria-pressed="false" data-place="highlands"><span class="thumb"><img alt="" src="assets/pictures/highlands.webp"></span>Highlands</button>
-        </div>
+        <div class="locations" id="locations"></div>
       </fieldset>
       <details class="message" id="message">
         <summary><svg class="icon"><use href="#edit"/></svg><span id="messageTitle">Write a note on the back</span><svg class="icon"><use href="#chev"/></svg></summary>
@@ -109,16 +119,25 @@
         <input id="recipient" placeholder="My favourite human" maxlength="34" dir="auto" autocomplete="off">
         <label for="note">Message <small id="noteCount"></small></label>
         <textarea id="note" dir="auto" maxlength="160" rows="3" placeholder="Thinking of you!">Wish you were here! I found the best spot in the sun and saved you a seat.</textarea>
-        <button class="link" id="doneNote">Done writing</button>
+        <div class="note-actions"><button class="link" id="doneNote">Done writing</button>
+          <button class="link" id="useGreeting" hidden>Use suggested note</button></div>
       </details>
-      <button class="main-btn" id="give" disabled><svg class="icon"><use href="#heart"/></svg>Choose a rescue fund<svg class="icon"><use href="#arrow"/></svg></button>
-      <p class="fine">From RM 5 · Demo only, no real payments</p>
+      <div class="offer">
+        <button id="freeFront" class="secondary" disabled><svg class="icon"><use href="#download"/></svg>Save free front</button>
+        <button class="main-btn" id="give" disabled><svg class="icon"><use href="#heart"/></svg>Preview gift set<svg class="icon"><use href="#arrow"/></svg></button>
+      </div>
+      <p class="fine offer-terms"><span>Gift set includes both sides, wallpaper and stamp.<br>Try a demo gift from RM 5 without paying.</span></p>
+      <div id="freeExtras" hidden>
+        <p role="status">Free front downloaded · 1200 × 800 PNG</p>
+        <button class="link" id="inviteEditor">Make a free rescue invitation</button>
+      </div>
     </div>
 
     <div id="checkout" hidden class="panel">
       <button id="editCard" class="back-button"><svg class="icon"><use href="#arrow"/></svg>Back to studio</button>
-      <h1 tabindex="-1">Pick a cause</h1>
-      <p class="intro">Choose a fictional fund to see how much a shelter would receive. This demo won’t charge you.</p>
+      <h1 tabindex="-1">Your rescue gift</h1>
+      <p class="intro">Choose a fictional cause. Every simulated gift includes all four files. No real payment.</p>
+      <div id="setPreview" role="group" aria-label="Preview the four files"></div>
       <fieldset class="funds control">
         <legend class="sr-only">Rescue fund</legend>
         <label><input type="radio" name="fund" value="meals" checked><svg class="icon"><use href="#bowl"/></svg><span><b>Full bowls</b><small>Food for cats and dogs in foster homes</small></span></label>
@@ -145,20 +164,28 @@
         <p hidden id="giftImpact"></p>
       </div>
       <button class="main-btn" id="confirm"><svg class="icon"><use href="#heart"/></svg><span id="payLabel">Simulate gift</span><svg class="icon"><use href="#arrow"/></svg></button>
-      <p class="fine">Includes both sides as high-resolution PNGs.</p>
+      <button class="link" id="skipGift">Download just the front for free</button>
     </div>
 
     <div id="finish" class="panel" hidden>
-      <h1 tabindex="-1">Your card is ready!</h1>
+      <h1 tabindex="-1">Your set is ready!</h1>
       <p id="finishedGift" class="intro"></p>
-      <div class="summary-box"><svg class="icon"><use href="#heart"/></svg><div><strong>Simulation complete</strong><p>No money was collected. This card is yours to keep.</p></div></div>
-      <button class="main-btn" id="downloadFront"><svg class="icon"><use href="#download"/></svg>Download front</button>
-      <button class="secondary" id="downloadBack"><svg class="icon"><use href="#download"/></svg>Download back</button>
+      <div class="summary-box"><svg class="icon"><use href="#heart"/></svg><div><strong>Simulation complete</strong><p>No money was collected. The ZIP includes your private note.</p></div></div>
+      <button class="main-btn" id="downloadSet"><svg class="icon"><use href="#download"/></svg>Download all four PNGs · ZIP</button>
+      <div id="individual" aria-label="Download individual images" role="group">
+        <button class="secondary" id="downloadFront">Front</button>
+        <button class="secondary" id="downloadBack">Back</button>
+        <button class="secondary" id="downloadPhone">Wallpaper</button>
+        <button class="secondary" id="downloadStamp">Stamp</button>
+      </div>
+      <p class="fine" id="shareHint"></p>
+      <button id="saveGreeting" class="link">Save both sides in one image</button>
+      <p id="greetingPrivacy">Includes your private message. Send it only to your recipient.</p>
       <div class="finish-tools">
         <button id="keep"><svg class="icon"><use href="#bookmark"/></svg><span>Save on device</span></button>
-        <button id="pass"><svg class="icon"><use href="#share"/></svg><span>Share card</span></button>
+        <button id="pass"><svg class="icon"><use href="#share"/></svg><span>Share front</span></button>
       </div>
-      <p class="fine" id="shareHint">PNG images · 1800 × 1200 each</p>
+      <button class="link make-invite" id="inviteFinish">Make a rescue invitation with this photo</button>
       <button class="back-button" id="again"><svg class="icon"><use href="#arrow"/></svg>Back to studio</button>
     </div>
   </section>
@@ -173,7 +200,7 @@
       <label>Public drive ID<input id="driveID" pattern="[A-Za-z0-9\-]{3,16}" maxlength="16" required autocomplete="off" spellcheck="false"></label>
       <label>Number of <span id="quantityLabel">checkups</span><input id="quantity" type="number" step="1" min="1" max="500" required></label>
       <label>Cost per unit (RM)<input id="unitCost" type="number" step="0.01" min="1" max="480" required></label>
-      <label>Destination<select id="scene"><option value="langkawi">Langkawi</option><option value="penang">Penang</option><option value="highlands">Cameron Highlands</option></select></label>
+      <label>Destination<select id="scene"></select></label>
     </div>
     <p id="driveError" class="error" hidden role="alert">Use 3–16 letters, digits or dashes for the ID. Choose 1–500 units at RM 1–480 each.</p>
     <div id="driveContent">
@@ -228,12 +255,23 @@
   <div class="dialog-head"><h2 id="infoTitle"></h2><button type="button" class="close" data-close aria-label="Close"><svg class="icon"><use href="#x"/></svg></button></div>
   <div id="infoBody"></div>
 </dialog>
+<dialog id="petInvite" aria-labelledby="inviteTitle">
+  <div class="dialog-head"><h2 id="inviteTitle">Invite a friend</h2><button type="button" class="close" data-close aria-label="Close invitation"><svg class="icon"><use href="#x"/></svg></button></div>
+  <p id="shareDetails">This public image includes the front and a demo QR code. It leaves out the recipient and your note.</p>
+  <label for="inviteCause">Fictional cause</label>
+  <select id="inviteCause"><option value="meals">Full bowls</option><option value="vet">Vet visits</option><option value="beds">Safe nights</option></select>
+  <canvas id="sharePoster" width="1080" height="1350" role="img" aria-label="Preview of the rescue invitation"></canvas>
+  <button class="main-btn" id="savePoster"><svg class="icon"><use href="#download"/></svg>Download invitation</button>
+  <label for="shareURL">Public demo link</label>
+  <div class="copy-row"><input id="shareURL" readonly><button type="button" id="copyDrive" class="link">Copy link</button></div>
+</dialog>
 <div class="toast" id="toast" hidden role="status"></div>
 <template id="guide">
   <ol class="steps">
     <li><b>Pick a pet.</b> Use a sample or upload one JPG, PNG or WebP up to 15 MB. Choose a clear photo of one pet. Your browser cuts out the subject locally.</li>
-    <li><b>Send them on holiday.</b> Choose a destination and add a note. Use Adjust photo to move the portrait, paint back a missing ear or switch to the original.</li>
-    <li><b>Try a gift.</b> Choose a fictional rescue fund and simulate a contribution. No card information is requested. Download either side or save both in this browser.</li>
+    <li><b>Send them on holiday.</b> Pick one of six destinations and a greeting. Choose Back to read the note, or write your own. Use Adjust photo to move the portrait, paint back a missing ear or switch to the original.</li>
+    <li><b>Save a free postcard.</b> Download the 1200 × 800 front. If you want to invite friends, make a separate image with the demo drive’s QR code. Your message stays off the invitation.</li>
+    <li><b>Try the gift set.</b> Simulate RM 5 or more for a fictional cause. Get both 1800 × 1200 sides, a phone wallpaper and a square keepsake stamp. Download the four PNGs separately or in a ZIP. You can also save both sides together for your recipient. No card information is requested.</li>
   </ol>
   <p>This is an independent competition demo. It does not send emails or physical mail.</p>
 </template>
@@ -275,6 +313,7 @@
 <script src="foreground.js"></script>
 <script src="card.js"></script>
 <script src="ledger.js"></script>
+<script src="bundle.js"></script>
 <script src="app.js"></script>
 <script src="assets/runtime/qrcode.js"></script>
 <script src="drive.js"></script>

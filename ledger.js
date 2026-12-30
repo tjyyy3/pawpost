@@ -16,7 +16,7 @@ const Drive = (() => {
   function read(spec) {
     const {fund, place, id} = spec
     const quantity = Number(spec.qty), price = Number(spec.unit)
-    if (!Object.hasOwn(catalogue,fund) || !['langkawi','penang','highlands'].includes(place) ||
+    if (!Object.hasOwn(catalogue,fund) || !['langkawi','penang','highlands','kl','melaka','sabah'].includes(place) ||
         !Number.isInteger(quantity) || quantity<1 || quantity>500 ||
         !Number.isInteger(price) || price<100 || price>48000 ||
         !/^[A-Z0-9-]{3,16}$/.test(id ?? '')) return null

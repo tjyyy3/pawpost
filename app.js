@@ -8,8 +8,11 @@ const query = new URLSearchParams(location.search)
 const validPlace = Object.hasOwn(Card.places, query.get('place')) ? query.get('place') : 'langkawi'
 const defaultFund = Object.hasOwn(causes,query.get('fund')) ? query.get('fund') : 'meals'
 const centered = () => ({x:0, y:0, scale:1})
-const art = {place:validPlace, name:'Milo', note:$('note').value, to:'', view:centered(), useMask:true}
+const art = {place:validPlace, occasion:'travel', name:'Milo', note:$('note').value, to:'', view:centered(), useMask:true}
 let side = 'front', activePanel = 'editor', requestID = 0, locationID = 0, noticeTimer
+let retryPhoto
+let activeDrive = Drive.read(Object.fromEntries(query))
+let loadingPlace = false
 let changing = false, downloading, sample = 'milo'
 let fastVersion, fineVersion, refining = false
 const funds = () => document.querySelector('input[name="fund"]:checked').value
@@ -27,10 +30,35 @@ function notify(text) {
 }
 
 function draw() {
-  Card.draw($('postcard'),art,side)
-  $('postcard').setAttribute('aria-label', side === 'front'
-    ? `${art.name || 'Your pet'} in ${Card.places[art.place].name}, Malaysia.${art.useMask ? ' Cutout' : ' Framed photo'}.`
-    : `To ${art.to || 'my favourite human'}. ${art.note} With love, ${art.name || 'your friend'}.`)
+  const canvas=$('postcard')
+  const [width,height]=Card.sizes[side]
+  if (canvas.width!==width || canvas.height!==height) {
+    canvas.width=width
+    canvas.height=height
+  }
+  Card.draw(canvas,art,side)
+  const who=art.name || 'Your pet'
+  const place=Card.places[art.place].name
+  const alt=side==='back' ? `To ${art.to || 'my favourite human'}. ${art.note} With love, ${who}.`
+    : `${GiftSet.labels[side]} of ${who} in ${place}, Malaysia. ${Card.occasions[art.occasion].label}. ${art.useMask ? 'Cutout' : 'Framed photo'}.`
+  canvas.setAttribute('aria-label',alt)
+}
+
+function previewSet() {
+  $('setPreview').replaceChildren(...Object.entries(GiftSet.labels).map(([face,label])=>{
+    const button=buttonWith(label,()=>{
+      showSide(face)
+      if (innerWidth<=900) $('board').scrollIntoView({block:'start'})
+    })
+    button.dataset.preview=face
+    checked(button,side===face)
+    const [w,h]=Card.sizes[face]
+    const thumb=Portrait.canvas(Math.round(240*w/h),240)
+    thumb.setAttribute('aria-hidden','true')
+    Card.draw(thumb,art,face)
+    button.prepend(thumb)
+    return button
+  }))
 }
 
 function showSide(next) {
@@ -38,6 +66,8 @@ function showSide(next) {
   side = next
   const paper = $('paper')
   paper.classList.toggle('turned',side==='back')
+  paper.dataset.format=side
+  for (const b of all('[data-preview]')) checked(b,b.dataset.preview===side)
   for (const button of all('[data-side]')) checked(button,button.dataset.side===side)
   if (!motion.matches) {
     paper.getAnimations().forEach(a=>a.cancel())
@@ -51,22 +81,33 @@ function showSide(next) {
 }
 
 function readiness() {
-  const ready = Boolean(art.subject && art.scenery && !changing && !refining)
+  const ready = Boolean(art.subject && art.scenery && !changing && !refining && !loadingPlace)
+  $('freeFront').disabled = !ready
+  $('inviteEditor').disabled = !ready
   $('give').disabled = !ready
   $('adjustBtn').disabled = !ready
   $('busy').hidden = ready || !!$('photoError').textContent && !changing
 }
 
 async function changePlace(place) {
-  const id = ++locationID
-  const image = await Card.load(place)
-  if (id !== locationID) return
-  art.place = place
-  art.scenery = image
-  for (const b of all('[data-place]')) checked(b,b.dataset.place===place)
-  showSide('front')
-  draw()
+  const id=++locationID
+  loadingPlace=true
+  if (!changing && !refining) set('busyText','Loading illustration…')
   readiness()
+  try {
+    const image=await Card.load(place)
+    if (id!==locationID) return
+    art.place=place
+    art.scenery=image
+    for (const b of all('[data-place]')) checked(b,b.dataset.place===place)
+    if(side==='back') showSide('front')
+    draw()
+  } finally {
+    if (id===locationID) {
+      loadingPlace=false
+      readiness()
+    }
+  }
 }
 
 function photoError(message) {
@@ -76,12 +117,13 @@ function photoError(message) {
 
 function updateWarning(subject) {
   const model = subject.fine ? window.DETAIL_MODEL : window.CHECK_MODEL
-  const needsReview = !subject.eligible || (model && subject.risk != null && subject.risk >= model.threshold)
+  const needsReview = !subject.skipped && (!subject.eligible || (model && subject.risk != null && subject.risk >= model.threshold))
   $('warning').hidden = !needsReview
   if (needsReview) {
     const text = subject.unavailable ? 'Automatic cutout is unavailable. Your original photo is in a frame.'
       : !subject.eligible ? 'No clear subject found. Try a closer photo of one pet or keep the framed original.'
-      : 'The outline may be incomplete. Check the ears and paws, or keep the original.'
+      : subject.fine || sample ? 'Check the ears and paws. You can fix the edges or use the original.'
+      : 'Quick may have missed part of your pet. Try Fine fur or check the outline.'
     set('warningText', text)
   }
 }
@@ -93,12 +135,13 @@ function syncName(name) {
 }
 
 function fineActions() {
-  $('fineControls').hidden = Boolean(sample) || activePanel!=='editor' || !art.subject || changing
+  $('fineControls').hidden = Boolean(sample) || activePanel!=='editor' || !art.subject || changing || Boolean(retryPhoto)
+  $('retryQuick').hidden = !retryPhoto || changing
   set('enhance',refining?'Cancel':art.subject?.fine?'Use quick':fineVersion?'Use fine fur':'Refine fur')
   set('fineHelp',refining?'Keep this tab open. You can cancel at any time.':art.subject?.fine?
     'Fine detail applied. Compare with the quick cutout.':
     fineVersion?'Switch between both versions locally.':window.localEngine?
-    'Try a more detailed cutout on this device.':'Refine wispy edges. Downloads a 92 MB model on first use.')
+    'Try a more detailed cutout on this device.':'Optional 92 MB download. May take a few minutes. You can switch back.')
 }
 
 async function enhance() {
@@ -144,7 +187,11 @@ async function choosePhoto(input) {
   }
   const id = ++requestID
   Fur.cancel()
+  Portrait.cancel()
+  $('quickWait').hidden=true
+  $('quickLoad').removeAttribute('value')
   changing = true
+  $('freeExtras').hidden = true
   fineActions()
   photoError('')
   $('warning').hidden = true
@@ -159,15 +206,40 @@ async function choosePhoto(input) {
       return
     }
     const photo = Portrait.prepare(bitmap)
+    retryPhoto=undefined
+    if (!builtIn) {
+      if (sample) syncName('')
+      sample=null
+      for (const button of all('[data-pet]')) checked(button,false)
+      art.subject={photo,eligible:false}
+      art.useMask=false
+      art.view=centered()
+      fastVersion=fineVersion=undefined
+      showSide('front')
+      draw()
+      set('quickLabel','Preparing the cutout…')
+      $('quickWait').hidden=false
+    }
+    const progress=percent=>{
+      if (id!==requestID) return
+      const text=percent===100?'Cutting out your pet…':`Loading cutout · ${percent}%`
+      set('quickLabel',text)
+      set('busyText',text)
+      $('quickLoad').value=percent
+    }
     set('busyText','Cutting out your pet…')
     let result
     try {
       result = builtIn && window.PAW_FUR?.[input] && typeof DecompressionStream!=='undefined'
         ? await Fur.sample(photo,input)
-        : await Portrait.extract(photo, builtIn ? window.PAW_EXAMPLES?.[input] : null)
+        : await Portrait.extract(photo, builtIn ? window.PAW_EXAMPLES?.[input] : null, progress)
+      if (!builtIn) $('firstUse').hidden=true
     } catch (error) {
-      console.warn('Local cutout unavailable',error.message)
-      result = {photo,eligible:false,unavailable:true}
+      if (id!==requestID) return
+      const skipped=error.name==='AbortError'
+      if (!skipped) console.warn('Local cutout unavailable',error.message)
+      result = {photo,eligible:false,unavailable:!skipped,skipped}
+      if (!builtIn) retryPhoto=input
     }
     if (id!==requestID) return
     art.subject = result
@@ -187,6 +259,7 @@ async function choosePhoto(input) {
     if (!builtIn) bitmap?.close()
     if (id===requestID) {
       changing = false
+      $('quickWait').hidden=true
       fineActions()
       if ($('photoError').textContent && art.subject) updateWarning(art.subject)
       readiness()
@@ -201,9 +274,17 @@ function panel(next) {
   $('adjustBtn').hidden = next!=='editor'
   $('warning').hidden = true
   if (next==='editor') updateWarning(art.subject)
+  if (next==='checkout') previewSet()
+  $('toast').hidden=true
   $(next).querySelector('h1').focus({preventScroll:true})
   if (innerWidth<=900) $(next).scrollIntoView({block:'start'})
   else if ($('studio').getBoundingClientRect().top<0) $('main').scrollIntoView({block:'start'})
+}
+
+function publicSettings(fund) {
+  if (activeDrive?.fund===fund) return activeDrive
+  const {qty,price}=Drive.catalogue[fund]
+  return {id:'DEMO-'+fund.toUpperCase(),fund,place:art.place,qty,unit:price}
 }
 
 function estimate() {
@@ -225,32 +306,60 @@ function download(file, label) {
   const anchor = document.createElement('a')
   const url = URL.createObjectURL(file)
   anchor.href = url
-  anchor.download = `Pawpost-${label}.png`
+  anchor.download = `Pawpost-${label}.${file.type==='application/zip'?'zip':'png'}`
   anchor.click()
   setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+
+async function freeFront() {
+  if (activePanel==='checkout') panel('editor')
+  showSide('front')
+  $('freeFront').disabled=true
+  try {
+    const file=await Card.exportSide(art,'front',[1200,800])
+    download(file,art.place+'-free-front')
+    $('freeExtras').hidden=false
+    notify('Free front ready. Your note stays private.')
+  } catch {
+    notify('The front could not be saved. Try a smaller photo.')
+  } finally {
+    readiness()
+  }
+}
+
+async function saveSet(set,button) {
+  button.disabled=true
+  try {
+    download(await GiftSet.archive(set),set.place+'-gift-set')
+  } catch {
+    notify('The ZIP could not be prepared. Download each PNG instead.')
+  } finally { button.disabled=false }
 }
 
 async function complete() {
   const gift = estimate()
   if (!gift) return
-  $('confirm').disabled = true
-  $('editCard').disabled = true
+  $('confirm').disabled = $('editCard').disabled = $('skipGift').disabled = true
+  $('checkout').querySelectorAll('fieldset').forEach(el=>el.disabled=true)
   set('payLabel','Preparing your files…')
   try {
-    const [front,back] = await Promise.all(['front','back'].map(face=>Card.exportSide(art,face)))
-    downloading = {front,back,place:art.place,fund:gift.fund}
+    const files = {place:art.place,fund:gift.fund}
+    for (const face of Object.keys(GiftSet.labels)) files[face]=await Card.exportSide(art,face)
+    downloading=files
     set('finishedGift',`From ${money(gift.cents)}, ${money(gift.cents-gift.fee)} would reach ${causes[gift.fund]} after estimated fees.`)
+    set('saveGreeting',art.to ? `Save both sides together for ${art.to}` : 'Save both sides in one image')
     $('keep').disabled = false
     $('keep').querySelector('span').textContent = 'Save on device'
-    const canShare = supportsSharing(downloading.front)
-    $('pass').querySelector('span').textContent = canShare ? 'Share front' : 'Copy front'
-    set('shareHint', 'PNG images · 1800 × 1200 each')
+    $('pass').querySelector('span').textContent = supportsSharing(files.front) ? 'Share front' :
+      navigator.clipboard?.write && window.ClipboardItem ? 'Copy front' : 'Save front'
+    set('shareHint','Card 1800 × 1200 · Wallpaper 1080 × 1920 · Stamp 1080 × 1080')
     showSide('front')
     panel('finish')
   } catch (error) {
     notify('Export failed. Please try a smaller image or another browser.')
   } finally {
-    $('editCard').disabled = false
+    $('editCard').disabled = $('skipGift').disabled = false
+    $('checkout').querySelectorAll('fieldset').forEach(el=>el.disabled=false)
     estimate()
   }
 }
@@ -259,12 +368,10 @@ function supportsSharing(blob) {
   return Boolean(navigator.canShare?.({files:[new File([blob],'Pawpost.png',{type:'image/png'})]}))
 }
 async function share() {
-  const {front, place, fund} = downloading
+  const {front,place,fund} = downloading
   try {
     if (supportsSharing(front)) {
-      const story = new URL(location.href)
-      story.search = new URLSearchParams({place, fund})
-      story.hash = ''
+      const story = Drive.link(publicSettings(fund))
       const data = {title:'Pawpost',files:[new File([front],'Pawpost.png',{type:'image/png'})]}
       if (story.protocol==='https:') data.text = `Make a rescue postcard (demo) ${story.href}`
       await navigator.share(data)
@@ -306,7 +413,7 @@ async function keep() {
     await cards('readwrite','add',downloading)
     $('keep').querySelector('span').textContent = 'Saved'
     await refreshCount()
-    notify('Both sides saved in this browser.')
+    notify('Your gift set is saved in this browser.')
   } catch {
     $('keep').disabled = false
     notify('Device storage unavailable. Download the PNGs to keep them.')
@@ -332,7 +439,7 @@ async function collection() {
   try {
     const rows = await cards()
     if (!$('info').open || $('infoTitle').textContent!=='Saved cards') return
-    body.textContent = rows.length ? 'Stored in this browser only. Select a side to download it.' : 'Nothing saved yet. After a demo gift, choose “Save on device” to keep both sides here.'
+    body.textContent = rows.length ? 'Saved on this device. Pick a PNG or download the gift set.' : 'Nothing saved yet. After a demo gift, choose “Save on device” to keep both sides here.'
     for (const row of rows.reverse()) {
       const section = document.createElement('article')
       section.className = 'saved-row'
@@ -353,7 +460,12 @@ async function collection() {
         } catch { remove.textContent = 'Try again' }
       })
       remove.className = 'remove'
-      actions.append(buttonWith('Front PNG',()=>download(row.front,row.place+'-front')),buttonWith('Back PNG',()=>download(row.back,row.place+'-back')),remove)
+      actions.append(buttonWith('Front PNG',()=>download(row.front,row.place+'-front')),buttonWith('Back PNG',()=>download(row.back,row.place+'-back')))
+      if (row.phone && row.stamp) {
+        const zip=buttonWith('Gift set · ZIP',()=>saveSet(row,zip))
+        actions.append(zip)
+      }
+      actions.append(remove)
       section.append(img,actions)
       body.append(section)
     }
@@ -398,6 +510,21 @@ function openInfo(id) {
 }
 
 function initStudio() {
+  for (const [id,item] of Object.entries(Card.occasions)) $('occasion').add(new Option(item.label,id))
+  for (const [id,place] of Object.entries(Card.places)) {
+    const btn=document.createElement('button')
+    btn.dataset.place=id
+    checked(btn,id===validPlace)
+    const thumb=document.createElement('span')
+    thumb.className='thumb'
+    const image=new Image()
+    image.alt=''
+    image.src=window.localThumbs?.[id] ?? `assets/thumbs/${id}.webp`
+    thumb.append(image)
+    btn.append(thumb,id==='highlands'?'Highlands':place.name)
+    $('locations').append(btn)
+    $('scene').add(new Option(place.name,id))
+  }
   for (const b of all('[data-side]')) b.onclick = () => showSide(b.dataset.side)
   for (const b of all('[data-pet]')) b.onclick = () => choosePhoto(b.dataset.pet)
   for (const b of all('[data-open]')) b.onclick = () => openInfo(b.dataset.open)
@@ -406,6 +533,9 @@ function initStudio() {
   for (const b of all('input[name="fund"]')) b.checked = b.value===defaultFund
   $('info').onclose = releasePreviews
   $('enhance').onclick = enhance
+  $('firstUse').hidden=Boolean(window.localEngine)
+  $('frameNow').onclick=Portrait.cancel
+  $('retryQuick').onclick=()=>choosePhoto(retryPhoto)
   $('pickPhoto').onclick = () => $('uploadInput').click()
   $('uploadInput').onchange = e => {
     if (e.target.files[0]) choosePhoto(e.target.files[0])
@@ -417,9 +547,23 @@ function initStudio() {
     art.to = $('recipient').value.trim()
     art.note = $('note').value
     set('noteCount',art.note.length+' / 160')
+    $('useGreeting').hidden = art.note===Card.occasions[art.occasion].note
     draw()
   }
   syncNote()
+  $('occasion').onchange=()=>{
+    const wasDefault=art.note===Card.occasions[art.occasion].note
+    art.occasion=$('occasion').value
+    if (wasDefault) $('note').value=Card.occasions[art.occasion].note
+    showSide('front')
+    syncNote()
+  }
+  $('useGreeting').onclick=()=>{
+    $('note').value=Card.occasions[art.occasion].note
+    showSide('back')
+    syncNote()
+    $('note').focus()
+  }
   for (const id of ['recipient','note']) {
     $(id).oninput = syncNote
     $(id).onfocus = () => showSide('back')
@@ -444,15 +588,27 @@ function initStudio() {
     if (type==='drop') choosePhoto(e.dataTransfer.files[0])
   })
   window.addEventListener('dragleave',e=>{if (!e.relatedTarget) hint.hidden = true})
+  $('freeFront').onclick = $('skipGift').onclick = freeFront
   $('give').onclick = () => {
     estimate()
     panel('checkout')
   }
-  for (const input of all('#checkout input')) input.oninput = estimate
   $('editCard').onclick = $('again').onclick = () => panel('editor')
   $('confirm').onclick = complete
-  $('downloadFront').onclick = () => download(downloading.front,downloading.place+'-front')
-  $('downloadBack').onclick = () => download(downloading.back,downloading.place+'-back')
+  $('downloadSet').onclick = () => saveSet(downloading,$('downloadSet'))
+  $('saveGreeting').onclick = async()=>{
+    $('saveGreeting').disabled = true
+    try {
+      const file = await GiftSet.greeting(downloading)
+      download(file,downloading.place+'-private-greeting')
+    } catch {
+      notify('Could not combine the two sides. Download the front and back separately.')
+    } finally { $('saveGreeting').disabled = false }
+  }
+  for (const face of Object.keys(GiftSet.labels)) {
+    const id='download'+face[0].toUpperCase()+face.slice(1)
+    $(id).onclick=()=>download(downloading[face],downloading.place+'-'+face)
+  }
   $('pass').onclick = share
   $('keep').onclick = keep
   refreshCount().catch(()=>$('savedCount').hidden = true)
